@@ -91,6 +91,13 @@ async def serve_frontend():
         return f.read()
 
 
+@app.get("/privacy.html", response_class=HTMLResponse)
+async def serve_privacy():
+    privacy_path = os.path.join(WWW_DIR, "privacy.html")
+    with open(privacy_path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
 @app.get("/manifest.json")
 async def get_manifest():
     manifest_path = os.path.join(WWW_DIR, "manifest.json")
