@@ -9,6 +9,8 @@ API KEY.txt
 *credential*.json
 *service_account*.json
 GOOGLE_SERVICE_ACCOUNT_FILE.json
+revenuecat-key.json
+console.cloud.google/
 
 # ============================================================
 #  Local scratch / debug scripts
