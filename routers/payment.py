@@ -481,12 +481,14 @@ async def revenuecat_webhook(request: Request, authorization: str = Header(None)
 
         user = db.query(User).filter(User.id == app_user_id).first() if app_user_id else None
         if not user:
-            logger.error("找不到對應的用戶 ID: %s", app_user_id)
+            # 找不到用戶時仍要回 200，避免 RevenueCat 持續重試同一事件。
+            # 事件仍會寫入冪等帳本，日後可人工補發。
+            logger.error("找不到對應的用戶 ID: %s（事件 %s）", app_user_id, event_type)
 
         # ── 會員權益（訂閱 / 永久解鎖）────────────────────────────
         # INITIAL_PURCHASE：月費會員或永久會員首次購買
         # RENEWAL：月費會員續訂
-        if event_type in ("INITIAL_PURCHASE", "RENEWAL", "PRODUCT_CHANGE"):
+        if user and event_type in ("INITIAL_PURCHASE", "RENEWAL", "PRODUCT_CHANGE"):
             membership = _membership_for_product(product_id)
             if membership:
                 update_payload = {
@@ -511,7 +513,7 @@ async def revenuecat_webhook(request: Request, authorization: str = Header(None)
             added_credits = _credit_amount_for_product(product_id)
             if added_credits <= 0:
                 logger.warning("未知的商品 ID '%s'，未加點 (用戶 %s)", product_id, app_user_id)
-            else:
+            elif user:
                 user.credits = _add_credits_atomic(db, user.id, added_credits)
                 logger.info("App 儲值成功！已為用戶 %s 增加 %s 點", app_user_id, added_credits)
 
