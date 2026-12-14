@@ -633,24 +633,46 @@
     // ==========================================
     // 🌟 1.5 雙平台 App IAP 原生金流初始化 (RevenueCat)
     // ==========================================
+    let nativeIAPConfigured = false;
+
     async function initNativeIAP(userId) {
         if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return; // 網頁版直接跳過
-        
+
         const { Purchases } = window.Capacitor.Plugins;
         if (!Purchases) return;
 
         try {
-            // 替換為您的 RevenueCat Public API Key (我們之後去後台申請)
-            if (window.Capacitor.getPlatform() === 'ios') {
-                await Purchases.configure({ apiKey: "appl_YOUR_APPLE_KEY_HERE" });
-            } else if (window.Capacitor.getPlatform() === 'android') {
-                await Purchases.configure({ apiKey: "goog_xMCMnTlaKLMhNdoYDNsMTZzsQvp" });
+            // configure 只能呼叫一次，重複呼叫會拋錯，故用旗標保護
+            if (!nativeIAPConfigured) {
+                if (window.Capacitor.getPlatform() === 'ios') {
+                    await Purchases.configure({ apiKey: "appl_YOUR_APPLE_KEY_HERE" });
+                } else if (window.Capacitor.getPlatform() === 'android') {
+                    await Purchases.configure({ apiKey: "goog_xMCMnTlaKLMhNdoYDNsMTZzsQvp" });
+                }
+                nativeIAPConfigured = true;
             }
-            
+
             // 將用戶 ID 綁定到 RevenueCat，這是對接後端 Webhook 的關鍵！
             if (userId) {
                 await Purchases.logIn({ appUserID: String(userId) });
                 console.log("RevenueCat 用戶綁定成功:", userId);
+            }
+
+            // 恢復購買 + 檢查訂閱 entitlement 狀態
+            try {
+                await Purchases.syncPurchases();
+            } catch (syncErr) {
+                console.warn("恢復購買失敗:", syncErr);
+            }
+            try {
+                const res = await Purchases.getCustomerInfo();
+                const info = res && res.customerInfo ? res.customerInfo : null;
+                const vipEnt = info && info.entitlements && info.entitlements['vip'];
+                if (vipEnt && vipEnt.isActive) {
+                    window.isVipUser = true;
+                }
+            } catch (infoErr) {
+                console.warn("讀取 entitlement 失敗:", infoErr);
             }
         } catch (error) {
             console.error("RevenueCat 初始化失敗:", error);
@@ -1792,6 +1814,43 @@ if (summaryMatch && summaryMatch[1]) {
     // ==========================================
     // 🛒 9. 商城、排版與語音播報
     // ==========================================
+
+    /**
+     * 從 RevenueCat 的 current offering 找出對應的 Package。
+     * 優先用 package 映射表（對應後台建立的 4 個 package），找不到則退而比對
+     * product identifier 前綴（例如 'vip_monthly' 對應 'vip_monthly:monthly'）。
+     */
+    const REVENUECAT_PACKAGE_MAP = {
+        'vip_monthly': 'Monthly',
+        'topup_15': 'topup15',
+        'topup_5': 'topup5',
+        'vip_lifetime': 'viplifetime'
+    };
+
+    async function findPurchasePackage(planType) {
+        const { Purchases } = window.Capacitor.Plugins;
+        const { current, all } = await Purchases.getOfferings();
+
+        const offering = current || (all && all['default']);
+        if (!offering) return null;
+
+        const packages = offering.availablePackages || [];
+        const wantedPkgId = REVENUECAT_PACKAGE_MAP[planType];
+
+        // 1) 先依 package identifier 精準比對
+        if (wantedPkgId) {
+            const hit = packages.find(p => p.identifier === wantedPkgId);
+            if (hit) return hit;
+        }
+
+        // 2) 再依 product identifier 比對（訂閱格式為 'product_id:base_plan_id'）
+        const hit = packages.find(p => {
+            const pid = p.product && p.product.identifier ? String(p.product.identifier) : '';
+            return pid === planType || pid.split(':')[0] === planType;
+        });
+        return hit || null;
+    }
+
     async function buyProduct(planType) {
         const token = await getAuthToken(); 
         if (!token) { showToast("請先登入大師系統喔！", true); return; }
@@ -1803,17 +1862,33 @@ if (summaryMatch && summaryMatch[1]) {
             
             showLoading("正在喚醒安全支付...");
             try {
-                // 呼叫 Apple Pay / Google Pay 原生結帳面板
-                // 這裡的 planType (如 'topup_15') 必須與 RevenueCat 上的 Product ID 一致
-                // ⚠️ 此版本 plugin 的 purchaseStoreProduct 只接受 { product: <StoreProduct 物件> }，
-                //    不能直接傳 productIdentifier 字串，必須先向 RevenueCat 查詢商品。
-                const { products } = await Purchases.getProducts({ productIdentifiers: [planType] });
-                if (!products || products.length === 0) {
-                    hideLoading();
-                    showToast("找不到該商品，請稍後再試", true);
-                    return;
+                // 正確做法：從 current offering 取得 Package 並購買。
+                // 這樣才會用到 RevenueCat 後台的 offering/package 設定（4 個 package 已建立），
+                // 訂閱商品的 base plan 也會由 offering 正確帶入。
+                let purchased = false;
+                try {
+                    const pkg = await findPurchasePackage(planType);
+                    if (pkg) {
+                        await Purchases.purchasePackage({ aPackage: pkg });
+                        purchased = true;
+                    }
+                } catch (pkgErr) {
+                    console.warn("以 offering package 購買失敗，改用 product id:", pkgErr);
                 }
-                await Purchases.purchaseStoreProduct({ product: products[0] });
+
+                // Fallback：offering 尚未同步完成時，直接以 product id 查詢並購買
+                if (!purchased) {
+                    const { products } = await Purchases.getProducts({
+                        productIdentifiers: [planType],
+                        type: planType === 'vip_monthly' ? 'SUBSCRIPTION' : 'NON_SUBSCRIPTION'
+                    });
+                    if (!products || products.length === 0) {
+                        hideLoading();
+                        showToast("找不到該商品，請稍後再試", true);
+                        return;
+                    }
+                    await Purchases.purchaseStoreProduct({ product: products[0] });
+                }
 
                 hideLoading();
                 showToast("付款成功！系統已為您補充能量 ⚡", false);

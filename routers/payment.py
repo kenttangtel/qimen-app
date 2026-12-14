@@ -425,6 +425,22 @@ def _credit_amount_for_product(product_id: str) -> int:
     return mapping.get(product_id, 0)
 
 
+def _membership_for_product(product_id: str):
+    """Map a RevenueCat product id to the membership tier it grants.
+
+    Google Play subscription ids arrive as '<product_id>:<base_plan_id>'
+    (e.g. 'vip_monthly:monthly'), so the base product id is matched first.
+    """
+    if not product_id:
+        return None
+    base = str(product_id).split(":")[0]
+    if base == "vip_lifetime":
+        return "lifetime"
+    if base == "vip_monthly":
+        return "monthly"
+    return None
+
+
 @router.post("/api/v1/payment/webhook/revenuecat")
 async def revenuecat_webhook(request: Request, authorization: str = Header(None)):
     """接收來自 RevenueCat 的伺服器對伺服器 (S2S) 付款成功通知"""
@@ -463,17 +479,58 @@ async def revenuecat_webhook(request: Request, authorization: str = Header(None)
                 logger.info("RevenueCat 事件 %s 已處理過，略過重複投遞", event_id)
                 return {"status": "success", "message": "already_processed"}
 
-        if event_type in ("INITIAL_PURCHASE", "NON_RENEWING_PURCHASE"):
-            user = db.query(User).filter(User.id == app_user_id).first()
-            if user:
-                added_credits = _credit_amount_for_product(product_id)
-                if added_credits <= 0:
-                    logger.warning("未知的商品 ID '%s'，未加點 (用戶 %s)", product_id, app_user_id)
-                else:
-                    user.credits = _add_credits_atomic(db, user.id, added_credits)
-                    logger.info("App 儲值成功！已為用戶 %s 增加 %s 點", app_user_id, added_credits)
+        user = db.query(User).filter(User.id == app_user_id).first() if app_user_id else None
+        if not user:
+            logger.error("找不到對應的用戶 ID: %s", app_user_id)
+
+        # ── 會員權益（訂閱 / 永久解鎖）────────────────────────────
+        # INITIAL_PURCHASE：月費會員或永久會員首次購買
+        # RENEWAL：月費會員續訂
+        if event_type in ("INITIAL_PURCHASE", "RENEWAL", "PRODUCT_CHANGE"):
+            membership = _membership_for_product(product_id)
+            if membership:
+                update_payload = {
+                    "membership_type": membership,
+                    "subscription_status": "active" if membership == "monthly" else "lifetime",
+                    "is_vip": True,
+                }
+                # 永久會員大禮包：首次購買自動加碼送 10 點
+                credits_to_add = 0
+                if membership == "lifetime" and event_type == "INITIAL_PURCHASE":
+                    credits_to_add = 10
+                _apply_supabase_patch(user.id, update_payload)
+                for field in ("subscription_status", "membership_type"):
+                    if field in update_payload:
+                        setattr(user, field, update_payload[field])
+                if credits_to_add:
+                    user.credits = _add_credits_atomic(db, user.id, credits_to_add)
+                logger.info("App 會員權益更新：%s → %s", product_id, membership)
+
+        # ── 點數儲值（消耗型商品）────────────────────────────────
+        elif event_type in ("NON_RENEWING_PURCHASE",):
+            added_credits = _credit_amount_for_product(product_id)
+            if added_credits <= 0:
+                logger.warning("未知的商品 ID '%s'，未加點 (用戶 %s)", product_id, app_user_id)
             else:
-                logger.error("找不到對應的用戶 ID: %s", app_user_id)
+                user.credits = _add_credits_atomic(db, user.id, added_credits)
+                logger.info("App 儲值成功！已為用戶 %s 增加 %s 點", app_user_id, added_credits)
+
+        # ── 訂閱取消 / 失效 ─────────────────────────────────────
+        elif event_type in ("CANCELLATION", "EXPIRATION", "BILLING_ISSUE"):
+            if user:
+                status = "past_due" if event_type == "BILLING_ISSUE" else "inactive"
+                membership_type = "monthly" if event_type == "BILLING_ISSUE" else "free"
+                user.subscription_status = status
+                user.membership_type = membership_type
+                _apply_supabase_patch(
+                    user.id,
+                    {
+                        "subscription_status": status,
+                        "membership_type": membership_type,
+                        "is_vip": status == "active",
+                    },
+                )
+                logger.info("App 訂閱狀態變更：%s → %s (%s)", app_user_id, status, event_type)
 
         if event_id:
             db.add(
