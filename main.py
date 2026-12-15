@@ -98,6 +98,13 @@ async def serve_privacy():
         return f.read()
 
 
+@app.get("/delete-account.html", response_class=HTMLResponse)
+async def serve_delete_account():
+    path = os.path.join(WWW_DIR, "delete-account.html")
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
 @app.get("/manifest.json")
 async def get_manifest():
     manifest_path = os.path.join(WWW_DIR, "manifest.json")
