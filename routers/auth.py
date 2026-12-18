@@ -34,6 +34,31 @@ RESET_REQUEST_LIMIT = 3
 RESET_REQUEST_WINDOW_MINUTES = 15
 
 
+def _send_gmail_smtp(sender: str, app_password: str, recipient: str, message) -> tuple[bool, str | None]:
+    """Try Gmail submission over 587 STARTTLS, then 465 SSL. Returns (ok, error)."""
+    password = app_password.strip().replace(" ", "")
+    errors: list[str] = []
+
+    try:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=15) as server:
+            server.starttls()
+            server.login(sender, password)
+            server.sendmail(sender, [recipient], message.as_string())
+        return True, None
+    except Exception as exc:
+        errors.append(f"587 STARTTLS: {exc}")
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as server:
+            server.login(sender, password)
+            server.sendmail(sender, [recipient], message.as_string())
+        return True, None
+    except Exception as exc:
+        errors.append(f"465 SSL: {exc}")
+
+    return False, "；".join(errors)
+
+
 def _reset_request_allowed(user_id: str) -> bool:
     now = datetime.utcnow()
     cutoff = now - timedelta(minutes=RESET_REQUEST_WINDOW_MINUTES)
@@ -214,13 +239,12 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
             msg["From"] = sender
             msg["To"] = user.email
             print(f"⚡ [奇門發信] 使用 Gmail SMTP，寄件者: {sender}")
-            with smtplib.SMTP(config.SMTP_SERVER, config.SMTP_PORT, timeout=15) as server:
-                server.starttls()
-                server.login(sender, gmail_app_password.strip().replace(" ", ""))
-                server.sendmail(sender, [user.email], msg.as_string())
-            print("⚡ [奇門發信] 🎉 Gmail SMTP 寄送成功")
-            RESET_CODES[user.id] = {"code": code, "expires": datetime.utcnow() + timedelta(minutes=15)}
-            return {"status": "success", "message": "驗證碼已成功送達您的信箱"}
+            sent, smtp_error = _send_gmail_smtp(sender, gmail_app_password, user.email, msg)
+            if sent:
+                print("⚡ [奇門發信] 🎉 Gmail SMTP 寄送成功")
+                RESET_CODES[user.id] = {"code": code, "expires": datetime.utcnow() + timedelta(minutes=15)}
+                return {"status": "success", "message": "驗證碼已成功送達您的信箱"}
+            last_error = f"Gmail SMTP 失敗: {smtp_error}"
         except Exception as e:
             last_error = f"Gmail SMTP 失敗: {str(e)}"
             print(f"❌ [奇門發信] {last_error}")
