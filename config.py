@@ -35,7 +35,10 @@ STRIPE_PRICE_15_CREDITS = optional_env("STRIPE_PRICE_15_CREDITS")
 # --- AI ---
 DEEPSEEK_API_KEY = optional_env("DEEPSEEK_API_KEY")
 
-# --- Password-reset email (Resend HTTP API). Required by /auth/forgot-password. ---
+# --- Password-reset email ---
+# Brevo (HTTPS API) is the primary transport on Render; SMTP is blocked there.
+BREVO_API_KEY = optional_env("BREVO_API_KEY")
+BREVO_SENDER_NAME = optional_env("BREVO_SENDER_NAME") or "奇門大師"
 RESEND_API_KEY = optional_env("RESEND_API_KEY")
 RESEND_FROM_EMAIL = optional_env("RESEND_FROM_EMAIL") or "onboarding@resend.dev"
 

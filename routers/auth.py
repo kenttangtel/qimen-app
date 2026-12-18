@@ -213,10 +213,11 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
     # 1. 生成 6 位數驗證碼
     code = "".join(secrets.choice(string.digits) for _ in range(6))
 
+    brevo_api_key = config.BREVO_API_KEY
     resend_api_key = config.RESEND_API_KEY
     gmail_app_password = config.GMAIL_APP_PASSWORD
 
-    if not resend_api_key and not gmail_app_password:
+    if not brevo_api_key and not resend_api_key and not gmail_app_password:
         raise HTTPException(status_code=503, detail="伺服器未設定寄信憑證，暫時無法發送驗證碼")
 
     print(f"⚡ [奇門發信] 準備發送驗證碼至: {user.email}")
@@ -230,8 +231,50 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
     subject = "【奇門大師】安全驗證碼"
     last_error = None
 
-    # ---- 方案 1：Gmail SMTP（可寄給任意信箱，優先使用）----
-    if gmail_app_password:
+    def _remember_error(prefix: str, message: str) -> None:
+        nonlocal last_error
+        text = f"{prefix}: {message}"
+        last_error = f"{last_error}；{text}" if last_error else text
+
+    # ---- 方案 1：Brevo HTTPS API（Render 可用，優先）----
+    if brevo_api_key:
+        try:
+            sender = (config.SENDER_EMAIL or "game92815867@gmail.com").strip()
+            payload = {
+                "sender": {
+                    "name": config.BREVO_SENDER_NAME or "奇門大師",
+                    "email": sender,
+                },
+                "to": [{"email": user.email}],
+                "subject": subject,
+                "htmlContent": mail_body,
+            }
+            req = urllib.request.Request(
+                "https://api.brevo.com/v3/smtp/email",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "accept": "application/json",
+                    "api-key": brevo_api_key.strip(),
+                    "content-type": "application/json",
+                },
+                method="POST",
+            )
+            print(f"⚡ [奇門發信] 使用 Brevo HTTPS API，寄件者: {sender}")
+            with urllib.request.urlopen(req, timeout=15) as response:
+                res_body = response.read().decode("utf-8")
+                print(f"⚡ [奇門發信] 🎉 Brevo 響應成功: {res_body}")
+            RESET_CODES[user.id] = {"code": code, "expires": datetime.utcnow() + timedelta(minutes=15)}
+            return {"status": "success", "message": "驗證碼已成功送達您的信箱"}
+        except urllib.error.HTTPError as http_err:
+            error_reply = http_err.read().decode("utf-8")
+            _remember_error("Brevo 拒絕", error_reply)
+            print(f"❌ [奇門發信] Brevo 拒絕: {error_reply}")
+        except Exception as e:
+            traceback.print_exc()
+            _remember_error("Brevo 發信失敗", str(e))
+
+    # ---- 方案 2：Gmail SMTP（本機備援；Render 會封鎖 SMTP，故跳過）----
+    if gmail_app_password and not os.environ.get("RENDER"):
         try:
             sender = (config.SENDER_EMAIL or "game92815867@gmail.com").strip()
             msg = MIMEText(mail_body, "html", "utf-8")
@@ -244,15 +287,12 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
                 print("⚡ [奇門發信] 🎉 Gmail SMTP 寄送成功")
                 RESET_CODES[user.id] = {"code": code, "expires": datetime.utcnow() + timedelta(minutes=15)}
                 return {"status": "success", "message": "驗證碼已成功送達您的信箱"}
-            last_error = f"Gmail SMTP 失敗: {smtp_error}"
+            _remember_error("Gmail SMTP 失敗", smtp_error or "未知錯誤")
         except Exception as e:
-            last_error = f"Gmail SMTP 失敗: {str(e)}"
-            print(f"❌ [奇門發信] {last_error}")
             traceback.print_exc()
+            _remember_error("Gmail SMTP 失敗", str(e))
 
-    gmail_error = last_error
-
-    # ---- 方案 2：Resend HTTP API（備援；免費帳號僅能寄給帳號擁有者）----
+    # ---- 方案 3：Resend HTTP API（備援；免費帳號僅能寄給帳號擁有者）----
     if resend_api_key:
         try:
             payload = {
@@ -281,14 +321,10 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
         except urllib.error.HTTPError as http_err:
             error_reply = http_err.read().decode("utf-8")
             print(f"❌ [奇門發信] Resend 拒絕: {error_reply}")
-            resend_error = f"Resend 拒絕: {error_reply}"
+            _remember_error("Resend 拒絕", error_reply)
         except Exception as e:
             traceback.print_exc()
-            resend_error = f"Resend 發信失敗: {str(e)}"
-        if gmail_error:
-            last_error = f"{gmail_error}；接著 {resend_error}"
-        else:
-            last_error = resend_error
+            _remember_error("Resend 發信失敗", str(e))
 
     raise HTTPException(status_code=500, detail=last_error or "寄信失敗，請稍後再試")
 
