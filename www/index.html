@@ -20,6 +20,55 @@
     
     <style>
         body { -webkit-tap-highlight-color: transparent; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+
+        /* ============ 東方墨金設計系統 (Ink & Gold) ============ */
+        :root {
+            --ink-900: #0d0d0f;
+            --ink-800: #16151a;
+            --ink-700: #1f1d24;
+            --ink-600: #2a2730;
+            --gold-100: #f7e9c4;
+            --gold-300: #e8cf8a;
+            --gold-400: #d9b85c;
+            --gold-500: #c9a227;
+            --gold-600: #a8841c;
+            --cinnabar: #b8352c;
+            --jade: #4a9d8f;
+            --paper: #f5efe1;
+        }
+        .ink-gold { color: var(--gold-400); }
+        .text-gold { color: var(--gold-500); }
+        .dark .text-gold { color: var(--gold-300); }
+        .text-cinnabar { color: var(--cinnabar); }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #f7e9c4 0%, #d9b85c 45%, #a8841c 100%);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent; color: transparent;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #e8cf8a 0%, #c9a227 50%, #a8841c 100%);
+            color: #1a1508 !important;
+            box-shadow: 0 4px 20px rgba(201,162,39,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .gold-btn-outline {
+            background: transparent; color: var(--gold-500) !important;
+            border: 1.5px solid var(--gold-500);
+        }
+        .ink-card {
+            background: linear-gradient(160deg, #1f1d24 0%, #131216 100%);
+            border: 1px solid rgba(201,162,39,0.22);
+            color: #e8e2d4;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+        .seal-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--cinnabar); color: #fff5e6;
+            border: 2px solid #8f281f; border-radius: 6px;
+            font-family: 'Noto Serif TC', serif; font-weight: 900; letter-spacing: 2px;
+            transform: rotate(-3deg);
+        }
+
         .glass-header { background: rgba(248, 250, 252, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 40;}
         .dark .glass-header { background: rgba(15, 23, 42, 0.85); border-bottom: 1px solid rgba(255,255,255,0.1); }
         .glass-tabbar { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(0,0,0,0.05); padding-bottom: env(safe-area-inset-bottom); z-index: 40;}
@@ -112,8 +161,10 @@
         .master-content blockquote { background: #f8fafc !important; border-left: 4px solid #94a3b8 !important; color: #475569 !important; font-weight: bold; margin: 15px 0; padding: 12px; border: 1px solid #e2e8f0; border-left-width: 4px; }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
-        .tab-active { color: #4f46e5 !important; font-weight: 900; }
-        .dark .tab-active { color: #818cf8 !important; }
+        .tab-active { color: var(--gold-600) !important; font-weight: 900; }
+        .dark .tab-active { color: var(--gold-400) !important; }
+        .dark .glass-tabbar { background: rgba(13,13,15,0.96) !important; border-top: 1px solid rgba(201,162,39,0.2) !important; }
+        .dark .glass-header { background: rgba(13,13,15,0.9) !important; border-bottom: 1px solid rgba(201,162,39,0.18) !important; }
 
         .html2pdf__page-break { page-break-before: always !important; display: block; width: 100%; height: 0; border: none; margin: 0; padding: 0; clear: both; }
         
@@ -154,9 +205,134 @@
         #aiInterpretationText td { padding: 12px; border-bottom: 1px solid #e5dfd3; vertical-align: top; }
 
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* 🌟 首頁進化版樣式 */
+        @keyframes floatSlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes glowPulse { 0%,100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.08); } }
+        @keyframes shimmerSweep { 0% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(320%) skewX(-20deg); } }
+
+        .hero-orb { position: absolute; border-radius: 9999px; filter: blur(2px); pointer-events: none; }
+        .hero-card { position: relative; overflow: hidden; background: linear-gradient(160deg, #1f1d24 0%, #131216 60%, #0d0d0f 100%); border: 1px solid rgba(201,162,39,0.3) !important; }
+        .dark .hero-card { background: linear-gradient(160deg, #1f1d24 0%, #131216 60%, #0d0d0f 100%); }
+        .hero-card::before {
+            content: ''; position: absolute; inset: 0;
+            background-image: radial-gradient(rgba(201,162,39,0.13) 1px, transparent 1px);
+            background-size: 20px 20px; pointer-events: none;
+        }
+        .hero-card::after {
+            content: ''; position: absolute; top: -40%; right: -10%; width: 260px; height: 260px;
+            border: 1px solid rgba(201,162,39,0.12); border-radius: 50%; pointer-events: none;
+            box-shadow: 0 0 0 30px rgba(201,162,39,0.04), 0 0 0 60px rgba(201,162,39,0.03);
+        }
+        .cta-shine { position: absolute; top: 0; left: 0; width: 40%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+            animation: shimmerSweep 4s ease-in-out infinite; pointer-events: none; }
+        .feature-card { transition: transform 0.2s cubic-bezier(0.4,0,0.2,1), box-shadow 0.2s; }
+        .feature-card:active { transform: scale(0.97); }
+        .time-chip { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; flex-shrink: 0; }
+        .greeting-emoji { animation: floatSlow 4s ease-in-out infinite; display: inline-block; }
+
+        /* ===== 東方墨金 · 專屬轉場動畫 ===== */
+        @keyframes compassSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes compassSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        @keyframes inkSpread { 0% { transform: scale(0.3); opacity: 0.7; } 100% { transform: scale(2.6); opacity: 0; } }
+        @keyframes goldFloat {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            15% { opacity: 0.9; }
+            85% { opacity: 0.9; }
+            100% { transform: translateY(-90px) scale(0.4); opacity: 0; }
+        }
+        @keyframes revealUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes palaceReveal { 0% { opacity: 0; transform: scale(0.85) rotate(-2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+        @keyframes sealStamp { 0% { transform: scale(2.2) rotate(-12deg); opacity: 0; } 60% { transform: scale(0.92) rotate(-4deg); opacity: 1; } 100% { transform: scale(1) rotate(-3deg); opacity: 1; } }
+
+        .reveal-up { animation: revealUp 0.55s cubic-bezier(0.2,0.8,0.2,1) both; }
+        .palace-card { animation: palaceReveal 0.45s cubic-bezier(0.2,0.8,0.2,1) both; }
+        .palace-card:nth-child(1) { animation-delay: 0.02s; }
+        .palace-card:nth-child(2) { animation-delay: 0.06s; }
+        .palace-card:nth-child(3) { animation-delay: 0.10s; }
+        .palace-card:nth-child(4) { animation-delay: 0.14s; }
+        .palace-card:nth-child(5) { animation-delay: 0.18s; }
+        .palace-card:nth-child(6) { animation-delay: 0.22s; }
+        .palace-card:nth-child(7) { animation-delay: 0.26s; }
+        .palace-card:nth-child(8) { animation-delay: 0.30s; }
+        .palace-card:nth-child(9) { animation-delay: 0.34s; }
+
+        .compass-ring-outer { animation: compassSpin 8s linear infinite; }
+        .compass-ring-inner { animation: compassSpinRev 5s linear infinite; }
+        .ink-ripple { animation: inkSpread 2.4s ease-out infinite; }
+        .gold-mote { animation: goldFloat 3s ease-in-out infinite; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-200 min-h-screen">
+
+    <!-- ============ 東方墨金 · 手繪 SVG 圖示庫 ============ -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="ic-bagua" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="24" cy="24" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M24 4v5M24 39v5M4 24h5M39 24h5"/>
+                    <path d="M10 10l3.5 3.5M34.5 34.5L38 38M38 10l-3.5 3.5M13.5 34.5L10 38"/>
+                </g>
+                <circle cx="24" cy="24" r="2" fill="currentColor"/>
+            </symbol>
+            <symbol id="ic-compass" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                <path d="M24 6l5 16-5 4-5-4z" fill="currentColor"/>
+                <path d="M24 42l-5-16 5-4 5 4z" fill="currentColor" opacity="0.35"/>
+                <circle cx="24" cy="24" r="2.5" fill="currentColor"/>
+            </symbol>
+            <symbol id="ic-sundial" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M24 24L24 9M24 24L35 30M24 24L13 30" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="24" cy="24" r="3" fill="currentColor"/>
+                <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
+                    <path d="M24 5v3M43 24h-3M24 43v-3M5 24h3M11 11l2 2M37 11l-2 2M37 37l-2-2M11 37l2-2"/>
+                </g>
+            </symbol>
+            <symbol id="ic-starchart" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <ellipse cx="24" cy="24" rx="8" ry="18" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                <path d="M6 24h36" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                <path d="M24 12l2.5 5.5L32 20l-5.5 2.5L24 28l-2.5-5.5L16 20l5.5-2.5z" fill="currentColor"/>
+                <circle cx="37" cy="15" r="1.6" fill="currentColor"/>
+                <circle cx="11" cy="32" r="1.3" fill="currentColor"/>
+            </symbol>
+            <symbol id="ic-wand" viewBox="0 0 48 48">
+                <path d="M14 34L34 14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M32 8l1.5 4 4 1.5-4 1.5L32 19l-1.5-4-4-1.5 4-1.5z" fill="currentColor"/>
+                <path d="M40 22l1 2.5 2.5 1-2.5 1L40 29l-1-2.5-2.5-1 2.5-1z" fill="currentColor"/>
+                <circle cx="12" cy="36" r="2" fill="currentColor"/>
+            </symbol>
+            <symbol id="ic-scroll" viewBox="0 0 48 48">
+                <path d="M12 8h24v28a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M18 16h12M18 22h12M18 28h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M12 8c-2 0-3 2-3 4s1 4 3 4M36 8c2 0 3 2 3 4s-1 4-3 4" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <symbol id="ic-yinyang" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M24 5a19 19 0 0 1 0 38 9.5 9.5 0 0 0 0-19 9.5 9.5 0 0 1 0-19z" fill="currentColor"/>
+                <circle cx="24" cy="14.5" r="2.5" fill="currentColor"/>
+                <circle cx="24" cy="33.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="ic-user" viewBox="0 0 48 48">
+                <circle cx="24" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M10 40c0-8 6-13 14-13s14 5 14 13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </symbol>
+            <symbol id="ic-moon" viewBox="0 0 48 48">
+                <path d="M38 30A16 16 0 0 1 18 10a16 16 0 1 0 20 20z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            </symbol>
+            <symbol id="ic-sun" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.3 4.3M33.1 33.1l4.3 4.3M37.4 10.6l-4.3 4.3M14.9 33.1l-4.3 4.3"/>
+                </g>
+            </symbol>
+        </defs>
+    </svg>
 
     <div id="toastMessage" class="fixed top-[max(1rem,env(safe-area-inset-top))] left-1/2 transform -translate-x-1/2 bg-slate-800 dark:bg-slate-700 text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-300 opacity-0 translate-y-[-20px] pointer-events-none z-[100] font-bold text-sm flex items-center gap-2 whitespace-nowrap">
         <i id="toastIcon" class="fa-solid fa-circle-info text-indigo-400"></i>
@@ -164,8 +340,9 @@
     </div>
 
     <header class="fixed top-0 w-full glass-header px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 flex justify-between items-center shadow-sm">
-        <div class="font-black text-xl text-indigo-900 dark:text-indigo-200 tracking-wider flex items-center gap-2">
-            <span class="text-2xl drop-shadow-sm">🔮</span> 奇門大師
+        <div class="font-black text-xl tracking-[0.15em] flex items-center gap-2.5" style="font-family:'Noto Serif TC',serif;">
+            <svg viewBox="0 0 48 48" class="w-7 h-7" style="color:var(--gold-500);filter:drop-shadow(0 1px 2px rgba(201,162,39,0.3));"><use href="#ic-bagua"></use></svg>
+            <span class="text-gold">奇門大師</span>
         </div>
         <div id="headerCredits" style="display: none;" class="items-center gap-1.5 bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-700/50 px-3 py-1.5 rounded-full shadow-sm cursor-pointer active:scale-95 transition" onclick="triggerVibration(); switchView('view-profile', document.getElementById('tabProfile'))">
             <span class="text-amber-500 text-sm">💎</span>
@@ -175,55 +352,96 @@
 
     <main id="view-matrix" class="view-section active max-w-4xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[calc(env(safe-area-inset-bottom)+6rem)]">
         
-        <!-- 🌟 原生感極簡起卦嚮導卡片 -->
-        <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl p-5 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700/60 mb-6">
-            
-            <!-- 1. 動態時間與快捷膠囊按鈕 -->
-            <div class="text-center mb-5">
-                <div class="text-xs font-bold text-slate-400 mb-1">當前起卦時空</div>
-                <div id="displayTimeText" class="text-lg font-black text-indigo-900 dark:text-indigo-300">載入中...</div>
-                
-                <!-- 膠囊微調鈕 -->
-                <div class="flex justify-center gap-1.5 mt-3">
-                    <button type="button" onclick="adjustTime(-24)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-xs font-bold rounded-full text-slate-600 dark:text-slate-300 active:scale-95 transition">-1日</button>
-                    <button type="button" onclick="adjustTime(-2)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-xs font-bold rounded-full text-slate-600 dark:text-slate-300 active:scale-95 transition">-1時</button>
-                    <button type="button" onclick="resetToNow()" class="px-3.5 py-1.5 bg-indigo-50 dark:bg-indigo-900/40 text-xs font-bold rounded-full text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 active:scale-95 transition">現在</button>
-                    <button type="button" onclick="adjustTime(2)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-xs font-bold rounded-full text-slate-600 dark:text-slate-300 active:scale-95 transition">+1時</button>
-                    <button type="button" onclick="adjustTime(24)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-xs font-bold rounded-full text-slate-600 dark:text-slate-300 active:scale-95 transition">+1日</button>
+        <!-- 🌟 東方墨金 · Hero 問事區 -->
+        <div class="hero-card p-6 rounded-[1.75rem] shadow-2xl mb-5 reveal-up">
+
+            <!-- 問候 + 深色模式快速鍵 -->
+            <div class="flex justify-between items-center mb-5 relative" style="z-index:1;">
+                <div class="flex items-center gap-3">
+                    <span class="greeting-emoji">
+                        <svg viewBox="0 0 48 48" class="w-9 h-9" style="color:var(--gold-400);filter:drop-shadow(0 0 8px rgba(201,162,39,0.4));"><use href="#ic-yinyang"></use></svg>
+                    </span>
+                    <div>
+                        <div class="text-[0.65rem] font-bold tracking-[0.3em] text-gold" style="opacity:.75;">QI MEN MASTER</div>
+                        <div class="text-lg font-black gold-gradient-text leading-tight" style="font-family:'Noto Serif TC',serif;">洞察天機 · 一念之間</div>
+                    </div>
                 </div>
+                <button type="button" onclick="triggerVibration(); toggleDarkMode()" aria-label="切換深色模式" class="w-11 h-11 rounded-full flex items-center justify-center active:scale-90 transition" style="background:rgba(201,162,39,0.1);border:1px solid rgba(201,162,39,0.35);color:var(--gold-400);">
+                    <svg viewBox="0 0 48 48" class="w-5 h-5 dark:hidden"><use href="#ic-moon"></use></svg>
+                    <svg viewBox="0 0 48 48" class="w-5 h-5 hidden dark:block"><use href="#ic-sun"></use></svg>
+                </button>
             </div>
 
-            <!-- 2. 主發射鈕 -->
-            <button type="button" id="calcNowBtn" onclick="startQuickDivination()" class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white py-4 rounded-2xl font-black shadow-lg shadow-indigo-500/25 active:scale-95 transition flex justify-center items-center gap-2 text-base tracking-wider">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> 奇門問事
-            </button>
+            <!-- 時間顯示 -->
+            <div class="text-center mb-4 relative" style="z-index:1;">
+                <div class="inline-flex items-center gap-1.5 text-[0.7rem] font-bold tracking-[0.2em] mb-2 text-gold" style="opacity:.7;">
+                    <svg viewBox="0 0 48 48" class="w-3.5 h-3.5"><use href="#ic-compass"></use></svg> 當前起卦時空
+                </div>
+                <div id="displayTimeText" class="text-2xl sm:text-3xl font-black tracking-wide leading-snug gold-gradient-text" style="font-family:'Noto Serif TC',serif;">載入中...</div>
+            </div>
 
-            <!-- 3. 折疊式進階自選時間 -->
-            <details class="mt-4 text-center">
-                <summary class="text-[0.7rem] font-bold text-slate-400 cursor-pointer hover:text-indigo-500 transition">進階手動輸入時間</summary>
-                <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
+            <!-- 膠囊微調鈕（加大 + 圖示） -->
+            <div class="flex justify-center gap-1 mb-5 relative" style="z-index:1;">
+                <button type="button" onclick="adjustTime(-24)" class="time-chip px-2.5 text-xs font-bold rounded-full active:scale-90 transition" style="background:rgba(255,255,255,0.05);border:1px solid rgba(201,162,39,0.25);color:#d8cfb8;"><i class="fa-solid fa-angle-left mr-0.5"></i>1日</button>
+                <button type="button" onclick="adjustTime(-2)" class="time-chip px-2.5 text-xs font-bold rounded-full active:scale-90 transition" style="background:rgba(255,255,255,0.05);border:1px solid rgba(201,162,39,0.25);color:#d8cfb8;"><i class="fa-solid fa-angle-left mr-0.5"></i>1時</button>
+                <button type="button" onclick="resetToNow()" class="time-chip px-3.5 text-xs font-black rounded-full gold-btn active:scale-90 transition"><i class="fa-solid fa-location-crosshairs mr-1"></i>現在</button>
+                <button type="button" onclick="adjustTime(2)" class="time-chip px-2.5 text-xs font-bold rounded-full active:scale-90 transition" style="background:rgba(255,255,255,0.05);border:1px solid rgba(201,162,39,0.25);color:#d8cfb8;">1時<i class="fa-solid fa-angle-right ml-0.5"></i></button>
+                <button type="button" onclick="adjustTime(24)" class="time-chip px-2.5 text-xs font-bold rounded-full active:scale-90 transition" style="background:rgba(255,255,255,0.05);border:1px solid rgba(201,162,39,0.25);color:#d8cfb8;">1日<i class="fa-solid fa-angle-right ml-0.5"></i></button>
+            </div>
+
+            <!-- 主發射鈕（金色 + 羅盤光暈） -->
+            <div class="relative" style="z-index:1;">
+                <div class="hero-orb w-24 h-24 -top-8 right-2" style="background:radial-gradient(circle,rgba(201,162,39,0.35),transparent 70%);animation: glowPulse 4s ease-in-out infinite;"></div>
+                <div class="hero-orb w-20 h-20 -bottom-6 left-4" style="background:radial-gradient(circle,rgba(184,53,44,0.3),transparent 70%);animation: glowPulse 5s ease-in-out infinite reverse;"></div>
+                <button type="button" id="calcNowBtn" onclick="startQuickDivination()" class="relative w-full overflow-hidden gold-btn py-[1.15rem] rounded-2xl font-black active:scale-[0.97] transition flex justify-center items-center gap-3 text-lg tracking-[0.2em]" style="font-family:'Noto Serif TC',serif;">
+                    <span class="cta-shine"></span>
+                    <svg viewBox="0 0 48 48" class="w-6 h-6 relative"><use href="#ic-bagua"></use></svg> <span class="relative">奇門問事</span>
+                </button>
+            </div>
+
+            <!-- 進階自選時間 -->
+            <details class="mt-4 text-center group relative" style="z-index:1;">
+                <summary class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer py-1.5 px-3 rounded-full transition list-none text-gold" style="opacity:.7;">
+                    <i class="fa-solid fa-sliders text-[0.65rem]"></i> 進階 · 指定起卦時間 <i class="fa-solid fa-chevron-down text-[0.6rem] group-open:rotate-180 transition"></i>
+                </summary>
+                <div class="mt-3 pt-3" style="border-top:1px solid rgba(201,162,39,0.2);">
                     <input type="datetime-local" id="timeInput" class="unified-input text-xs" onchange="handleTimeChange()">
                 </div>
             </details>
         </div>
 
-        <!-- 4. 今日運程預測卡片 -->
-        <div id="todayFortuneInitialContainer" class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 mb-6">
-            <button onclick="triggerVibration(); handleTodayFortuneClick()" class="w-full bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white py-3 rounded-xl font-bold flex justify-center items-center gap-2">
-                <i class="fa-solid fa-sun text-amber-400 animate-pulse"></i> 今日吉位
+        <!-- 雙功能入口卡（今日吉位 / 專屬運程）· 墨金風 -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <button id="todayFortuneInitialContainer" onclick="triggerVibration(); handleTodayFortuneClick()" class="feature-card relative overflow-hidden ink-card p-4 rounded-2xl text-left min-h-[116px] flex flex-col justify-between reveal-up">
+                <div class="absolute -right-6 -bottom-6 compass-ring-outer" style="width:110px;height:110px;border:1px dashed rgba(201,162,39,0.18);border-radius:50%;"></div>
+                <div class="relative flex justify-between items-start">
+                    <svg viewBox="0 0 48 48" class="w-8 h-8" style="color:var(--gold-400);"><use href="#ic-sundial"></use></svg>
+                    <i class="fa-solid fa-arrow-up-right text-sm" style="color:rgba(201,162,39,0.5);"></i>
+                </div>
+                <div class="relative">
+                    <div class="font-black text-base tracking-wide" style="color:#e8d9b0;font-family:'Noto Serif TC',serif;">今日吉位</div>
+                    <div class="text-[0.68rem] font-semibold mt-0.5" style="color:rgba(216,207,184,0.6);">掌握今日有利方位</div>
+                </div>
+            </button>
+            <button onclick="triggerVibration(); openSeekerSelectionModal('daily')" class="feature-card relative overflow-hidden ink-card p-4 rounded-2xl text-left min-h-[116px] flex flex-col justify-between reveal-up">
+                <div class="absolute -right-6 -bottom-6 compass-ring-inner" style="width:110px;height:110px;border:1px dashed rgba(184,53,44,0.25);border-radius:50%;"></div>
+                <div class="relative flex justify-between items-start">
+                    <svg viewBox="0 0 48 48" class="w-8 h-8" style="color:var(--cinnabar);"><use href="#ic-starchart"></use></svg>
+                    <i class="fa-solid fa-arrow-up-right text-sm" style="color:rgba(184,53,44,0.6);"></i>
+                </div>
+                <div class="relative">
+                    <div class="font-black text-base tracking-wide" style="color:#e8d9b0;font-family:'Noto Serif TC',serif;">專屬運程</div>
+                    <div class="text-[0.68rem] font-semibold mt-0.5" style="color:rgba(216,207,184,0.6);">深度推演個人運勢</div>
+                </div>
             </button>
         </div>
 
         <div id="todayFortuneResultSection" class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 mb-6 hidden">
-            <div class="mb-5">
-                <button onclick="triggerVibration(); openSeekerSelectionModal('daily')" class="w-full bg-gradient-to-tr from-amber-500 to-orange-50 text-white py-3.5 rounded-xl font-black shadow-md active:scale-95 transition text-[0.95rem] flex items-center justify-center gap-2 relative overflow-hidden">
-                    <div class="absolute inset-0 bg-white/20 w-1/2 skew-x-12 -translate-x-full animate-[shimmer_3s_infinite]"></div>
-                    <i class="fa-solid fa-star-and-crescent text-amber-200"></i> 專屬運程 (深度推演)
-                </button>
-            </div>
-            <div class="border-t border-slate-100 dark:border-slate-700/60 my-4"></div>
-            <div class="flex items-center justify-center gap-2 text-base font-black text-slate-700 dark:text-slate-200 mb-4 tracking-wide">
-                <i class="fa-solid fa-compass text-indigo-500"></i> 今日吉位
+            <div class="flex items-center justify-between mb-4 pb-3" style="border-bottom:1px solid rgba(201,162,39,0.2);">
+                <div class="flex items-center gap-2 text-base font-black tracking-wide text-gold" style="font-family:'Noto Serif TC',serif;">
+                    <svg viewBox="0 0 48 48" class="w-5 h-5"><use href="#ic-compass"></use></svg> 今日吉位
+                </div>
+                <button onclick="triggerVibration(); handleTodayFortuneClick()" class="text-xs font-bold px-3 py-1.5 rounded-full active:scale-90 transition gold-btn-outline"><i class="fa-solid fa-rotate-right mr-1"></i>重新推演</button>
             </div>
             <div id="dailyFortuneGridContent" class="text-sm text-slate-600 dark:text-slate-400">
                 <p class="text-center py-4 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> 正在根據當前九宮盤天體磁場進行推演...</p>
@@ -253,14 +471,14 @@
         </div>
 
         <div id="askTriggerBox" class="hidden mt-8 space-y-4">
-            <button onclick="triggerVibration(); openSeekerSelectionModal('divination')" class="w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white py-4 rounded-2xl font-black shadow-lg active:scale-95 transition flex justify-center items-center gap-2 text-lg tracking-wide">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> 大師解盤
+            <button onclick="triggerVibration(); openSeekerSelectionModal('divination')" class="w-full gold-btn py-4 rounded-2xl font-black active:scale-95 transition flex justify-center items-center gap-2.5 text-lg tracking-[0.2em]" style="font-family:'Noto Serif TC',serif;">
+                <svg viewBox="0 0 48 48" class="w-6 h-6"><use href="#ic-wand"></use></svg> 大師解盤
             </button>
         </div>
     </main>
 
     <main id="view-destiny" class="view-section max-w-4xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[calc(env(safe-area-inset-bottom)+6rem)]">
-        <button onclick="triggerVibration(); openDestinyModal()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 text-white py-4 rounded-2xl font-black shadow-md active:scale-95 transition flex justify-center items-center gap-2 mb-6">
+        <button onclick="triggerVibration(); openDestinyModal()" class="w-full gold-btn-outline py-4 rounded-2xl font-black active:scale-95 transition flex justify-center items-center gap-2 mb-6 tracking-wider" style="font-family:'Noto Serif TC',serif;">
             <i class="fa-solid fa-plus"></i> 新增命盤
         </button>
 
@@ -407,7 +625,7 @@
                 <div class="grid grid-cols-3 gap-2.5 mb-4" id="catGrid"></div>
                 <div class="mb-5"><textarea id="userQuestion" placeholder="輸入想問的具體細節 (選填)..." class="unified-input resize-none h-20"></textarea></div>
             </div>
-            <button onclick="triggerVibration(); confirmSeekerAndPrepare()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black py-4 rounded-2xl shadow-lg active:scale-95 transition flex justify-center items-center gap-2 text-lg tracking-wide"><i class="fa-solid fa-crystal-ball"></i> 確認推演</button>
+            <button onclick="triggerVibration(); confirmSeekerAndPrepare()" class="w-full gold-btn font-black py-4 rounded-2xl active:scale-95 transition flex justify-center items-center gap-2.5 text-lg tracking-[0.2em]" style="font-family:'Noto Serif TC',serif;"><i class="fa-solid fa-crystal-ball"></i> 確認推演</button>
         </div>
     </div>
 
@@ -452,7 +670,7 @@
                 <div class="w-full"><label class="block text-xs font-bold text-slate-400 mb-1 ml-1">性別</label><select id="destinyGender" class="w-full box-border unified-input"><option value="男">男性</option><option value="女">女性</option></select></div>
                 <div class="w-full"><label class="block text-xs font-bold text-slate-400 mb-1 ml-1">現況</label><select id="destinyStatus" class="w-full box-border unified-input"><option value="學生">學生</option><option value="就業">就業</option><option value="老闆">老闆</option><option value="無業">無業</option></select></div>
             </div>
-            <button onclick="triggerVibration(); prepareInterpretation('destiny')" class="w-full box-border bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-black py-4 rounded-2xl shadow-lg active:scale-95 transition flex justify-center items-center gap-2 text-lg shrink-0 mt-auto"><span>開始推演</span></button>
+            <button onclick="triggerVibration(); prepareInterpretation('destiny')" class="w-full box-border gold-btn font-black py-4 rounded-2xl active:scale-95 transition flex justify-center items-center gap-2 text-lg shrink-0 mt-auto tracking-[0.2em]" style="font-family:'Noto Serif TC',serif;"><span>開始推演</span></button>
         </div>
     </div>
 
@@ -463,7 +681,7 @@
             <h3 class="text-xl font-black text-slate-800 dark:text-slate-200 mb-4 text-center">起卦推演確認</h3>
             <div class="bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl p-4 text-sm text-slate-600 dark:text-slate-300 space-y-3 text-left"><p><strong>🔮 無事不測：</strong>意念明確皆能入卦指引。</p><p><strong>🎯 一事一測：</strong>專一才精準，針對同一主題首卦最準。</p><p><strong>⚠️ 切忌重測：</strong>反覆詢問同一問題會導致磁場混亂。</p></div>
             <div class="text-center text-xs font-black text-indigo-500 mt-4 mb-2 bg-indigo-50 dark:bg-indigo-900/30 p-2 rounded-xl">系統將自動判定您的免費權益 or 能量扣除</div>
-            <button onclick="triggerVibration(); executeInterpretation()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black py-4 rounded-2xl shadow-lg active:scale-95 transition">開始深度推演</button>
+            <button onclick="triggerVibration(); executeInterpretation()" class="w-full gold-btn font-black py-4 rounded-2xl active:scale-95 transition tracking-[0.2em]" style="font-family:'Noto Serif TC',serif;">開始深度推演</button>
         </div>
     </div>
 
@@ -481,14 +699,18 @@
 
     <div id="igCardContainer" style="position: fixed; top: -9999px; left: -9999px; width: 1080px; height: 1440px; background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81); color: white; padding: 100px; box-sizing: border-box; font-family: 'PingFang TC', sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;"><div style="font-size: 70px; font-weight: 900; margin-bottom: 60px; display: flex; align-items: center; justify-content: center; gap: 20px;"><span>🔮</span> 奇門大師</div><div id="igCardTitle" style="font-size: 55px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); padding: 25px 60px; border-radius: 50px; margin-bottom: 70px; font-weight: bold; color: #cbd5e1;">主題 : 今日財運</div><div id="igCardContent" style="font-size: 60px; line-height: 1.5; font-weight: 900; text-align: center; width: 90%; background: rgba(0,0,0,0.3); padding: 70px; border-radius: 40px; border: 4px solid #6366f1; color: #fde047; box-shadow: 0 10px 30px rgba(0,0,0,0.3); word-wrap: break-word; white-space: pre-wrap;">測文 : 大吉，財星高照，放手一搏。</div><div style="position: absolute; bottom: 80px; font-size: 35px; opacity: 0.5; font-weight: bold; letter-spacing: 2px;">天體磁場演算法生成</div></div>
 
-    <div id="mysticalLoading" class="hidden fixed inset-0 z-[100] bg-slate-900/90 flex flex-col justify-center items-center backdrop-blur-md transition-all duration-300 opacity-0">
-        <div class="relative w-28 h-28 flex justify-center items-center">
-            <div class="absolute inset-0 border-2 border-dashed border-indigo-500/40 rounded-full animate-[spin_6s_linear_reverse_infinite]"></div>
-            <div class="absolute inset-2 border-4 border-t-indigo-400 border-r-transparent border-b-purple-500 border-l-transparent rounded-full animate-spin"></div>
-            <div class="w-10 h-10 bg-gradient-to-tr from-indigo-500 to-purple-400 rounded-full animate-pulse shadow-[0_0_25px_rgba(129,140,248,0.8)]"></div>
+    <div id="mysticalLoading" class="hidden fixed inset-0 z-[100] flex flex-col justify-center items-center backdrop-blur-md transition-all duration-300 opacity-0" style="background:radial-gradient(circle at 50% 45%, #1f1d24 0%, #0d0d0f 70%);">
+        <div class="relative w-40 h-40 flex justify-center items-center">
+            <div class="ink-ripple absolute w-20 h-20 rounded-full" style="background:radial-gradient(circle,rgba(201,162,39,0.18),transparent 70%);"></div>
+            <div class="ink-ripple absolute w-20 h-20 rounded-full" style="background:radial-gradient(circle,rgba(184,53,44,0.15),transparent 70%);animation-delay:1.2s;"></div>
+            <div class="absolute inset-0 compass-ring-outer" style="border:1px dashed rgba(201,162,39,0.35);border-radius:50%;">
+                <div class="absolute -top-1 left-1/2 w-2 h-2 gold-mote" style="background:var(--gold-400);border-radius:50%;transform:translateX(-50%);box-shadow:0 0 12px var(--gold-400);"></div>
+            </div>
+            <div class="absolute inset-3 compass-ring-inner" style="border:2px solid transparent;border-top-color:var(--gold-500);border-bottom-color:rgba(184,53,44,0.7);border-radius:50%;"></div>
+            <svg viewBox="0 0 48 48" class="w-14 h-14" style="color:var(--gold-400);filter:drop-shadow(0 0 14px rgba(201,162,39,0.6));"><use href="#ic-bagua"></use></svg>
         </div>
-        <div id="loadingText" class="mt-8 text-indigo-300 font-black tracking-[0.25em] animate-pulse text-lg text-center shadow-indigo-500/50 drop-shadow-md">大師推演中</div>
-        <div class="mt-2 text-xs text-indigo-400/60 font-medium tracking-widest">正在共振宇宙磁場，請稍候...</div>
+        <div id="loadingText" class="mt-8 font-black tracking-[0.3em] text-lg text-center gold-gradient-text" style="font-family:'Noto Serif TC',serif;">大師推演中</div>
+        <div class="mt-2 text-xs font-medium tracking-[0.2em] text-gold" style="opacity:.6;">天機推演 · 靜候片刻</div>
     </div>
 
     <div id="topupModal" class="hidden fixed inset-0 glass-overlay flex justify-center items-end md:items-center z-[100] p-0 md:p-4 transition-opacity">
@@ -511,7 +733,7 @@
             
                 <button onclick="triggerVibration(); buyProduct('vip_lifetime')" class="w-full bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-2 border-amber-500 p-5 rounded-3xl flex justify-between items-center relative shadow-sm hover:bg-amber-100 active:scale-[0.98] transition-all text-left">
                     <div class="absolute -top-3 right-4 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[0.7rem] font-black px-3 py-1 rounded-full shadow-md tracking-wider">✨ 終身解鎖</div>
-                    <div class="flex items-center gap-4"><div class="w-12 h-12 shrink-0 bg-amber-200 dark:bg-amber-700/50 rounded-full flex items-center justify-center text-xl">🏆</div><div><div class="font-black text-amber-900 dark:text-amber-300 text-lg">永久會員</div><div class="text-[0.65rem] text-amber-700 dark:text-amber-400 font-bold mt-0.5 leading-tight">永久享有VIP再加送10點推演能量<br>每日個人專屬運情，解鎖「本命人']設定</div></div></div>
+                    <div class="flex items-center gap-4"><div class="w-12 h-12 shrink-0 bg-amber-200 dark:bg-amber-700/50 rounded-full flex items-center justify-center text-xl">🏆</div><div><div class="font-black text-amber-900 dark:text-amber-300 text-lg">永久會員</div><div class="text-[0.65rem] text-amber-700 dark:text-amber-400 font-bold mt-0.5 leading-tight">永久享有VIP再加送10點推演能量<br>每日個人專屬運程，解鎖「本命人」設定</div></div></div>
                     <div class="font-black text-2xl text-amber-600 shrink-0">HK$ 138</div>
                 </button>
             
@@ -560,7 +782,7 @@
                     <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-lock"></i></span>
                     <input type="password" id="reg_pass_confirm" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-12 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition" placeholder="請再次確認密碼">
                     <span class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer text-slate-400 hover:text-purple-500 transition" onclick="togglePasswordVisibility('reg_pass_confirm', this)">
-                        <i class="fa-solid fa-lock"></i>
+                        <i class="fa-solid fa-eye"></i>
                     </span>
                 </div>
             </div>
@@ -577,7 +799,7 @@
                 </div>
             </div>
 
-            <button id="authSubmitBtn" onclick="handleAuth()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black py-4 rounded-xl shadow-lg shadow-purple-500/30 hover:scale-[1.02] active:scale-95 transition-all mb-6">確認送出</button>
+            <button id="authSubmitBtn" onclick="handleAuth()" class="w-full gold-btn font-black py-4 rounded-xl active:scale-95 transition-all mb-6 tracking-widest" style="font-family:'Noto Serif TC',serif;">確認送出</button>
             
             <p class="text-center text-sm text-slate-500 font-bold">
                 <span id="authSwitchText">還沒有帳號嗎？</span>
@@ -597,7 +819,7 @@
                     <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-envelope"></i></span>
                     <input type="text" id="forgotAccountInput" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-4 text-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition" placeholder="Username or Email">
                 </div>
-                <button onclick="submitForgotPasswordEmail()" id="forgotSendBtn" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black py-4 rounded-xl shadow-lg shadow-purple-500/30 hover:scale-[1.02] active:scale-95 transition-all">發送安全驗證碼</button>
+                <button onclick="submitForgotPasswordEmail()" id="forgotSendBtn" class="w-full gold-btn font-black py-4 rounded-xl active:scale-95 transition-all tracking-widest" style="font-family:'Noto Serif TC',serif;">發送安全驗證碼</button>
             </div>
 
             <div id="forgotStep2" class="hidden">
@@ -927,8 +1149,8 @@ async function triggerVibration() {
         document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
         document.getElementById(viewId).classList.add('active');
         if (btnEl) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active', 'text-indigo-600', 'dark:text-indigo-400'));
-            btnEl.classList.add('tab-active', 'text-indigo-600', 'dark:text-indigo-400');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active', 'text-indigo-600', 'dark:text-indigo-400', 'text-gold'));
+            btnEl.classList.add('tab-active', 'text-gold');
         }
     }
     function toggleDarkMode() {

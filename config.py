@@ -54,4 +54,4 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", 
 GMAIL_APP_PASSWORD = optional_env("GMAIL_APP_PASSWORD")
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
-SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "kenttangtel@gmail.com")
+SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "game92815867@gmail.com")

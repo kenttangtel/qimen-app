@@ -189,60 +189,78 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
     code = "".join(secrets.choice(string.digits) for _ in range(6))
 
     resend_api_key = config.RESEND_API_KEY
-    if not resend_api_key:
-        # 這是伺服器設定問題，不是用戶的錯：回 503 而非 500
-        raise HTTPException(status_code=503, detail="伺服器未設定 RESEND_API_KEY，暫時無法發送驗證碼")
+    gmail_app_password = config.GMAIL_APP_PASSWORD
 
-    print(f"⚡ [奇門發信] 準備透過 Resend HTTP API 發送驗證碼至: {user.email}")
+    if not resend_api_key and not gmail_app_password:
+        raise HTTPException(status_code=503, detail="伺服器未設定寄信憑證，暫時無法發送驗證碼")
+
+    print(f"⚡ [奇門發信] 準備發送驗證碼至: {user.email}")
 
     mail_body = f"""
     <h3>【奇門大師】密碼重置驗證碼</h3>
     <p>您好，系統收到您重置密碼的請求。</p>
-    <p>您的 6 位數驗證碼為：<b style='font-size: 24px; color: #4f46e5; letter-spacing: 4px;'>{code}</b></p>
+    <p>您的 6 位數驗證碼為：<b style='font-size: 24px; color: #a8841c; letter-spacing: 4px;'>{code}</b></p>
     <p>請於 15 分鐘內在網頁畫面上輸入此驗證碼。若非本人操作，請忽略此郵件。</p>
     """
-    
-    try:
-        payload = {
-            "from": config.RESEND_FROM_EMAIL,
-            "to": [user.email],
-            "subject": "【奇門大師】安全驗證碼",
-            "html": mail_body
-        }
-        
-        headers = {
-            "Authorization": f"Bearer {resend_api_key.strip()}",
-            "Content-Type": "application/json",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        }
-        
-        req = urllib.request.Request(
-            "https://api.resend.com/emails",
-            data=json.dumps(payload).encode("utf-8"),
-            headers=headers,
-            method="POST"
-        )
-        
-        print("⚡ [奇門發信] 正在向 Resend 伺服器發射 HTTP 請求...")
-        with urllib.request.urlopen(req, timeout=10) as response:
-            res_body = response.read().decode("utf-8")
-            print(f"⚡ [奇門發信] 🎉 Resend 響應成功: {res_body}")
+    subject = "【奇門大師】安全驗證碼"
+    last_error = None
 
-        # 只有在信件確實送出後才存入保險箱，避免發信失敗卻留下可用驗證碼
-        RESET_CODES[user.id] = {
-            "code": code,
-            "expires": datetime.utcnow() + timedelta(minutes=15),
-        }
+    # ---- 方案 1：Gmail SMTP（可寄給任意信箱，優先使用）----
+    if gmail_app_password:
+        try:
+            sender = config.SENDER_EMAIL or "kenttangtel@gmail.com"
+            msg = MIMEText(mail_body, "html", "utf-8")
+            msg["Subject"] = Header(subject, "utf-8")
+            msg["From"] = sender
+            msg["To"] = user.email
+            print(f"⚡ [奇門發信] 使用 Gmail SMTP，寄件者: {sender}")
+            with smtplib.SMTP(config.SMTP_SERVER, config.SMTP_PORT, timeout=15) as server:
+                server.starttls()
+                server.login(sender, gmail_app_password.strip().replace(" ", ""))
+                server.sendmail(sender, [user.email], msg.as_string())
+            print("⚡ [奇門發信] 🎉 Gmail SMTP 寄送成功")
+            RESET_CODES[user.id] = {"code": code, "expires": datetime.utcnow() + timedelta(minutes=15)}
+            return {"status": "success", "message": "驗證碼已成功送達您的信箱"}
+        except Exception as e:
+            last_error = f"Gmail SMTP 失敗: {str(e)}"
+            print(f"❌ [奇門發信] {last_error}")
+            traceback.print_exc()
 
-        return {"status": "success", "message": "驗證碼已成功送達您的信箱"}
+    # ---- 方案 2：Resend HTTP API（備援；免費帳號僅能寄給帳號擁有者）----
+    if resend_api_key:
+        try:
+            payload = {
+                "from": config.RESEND_FROM_EMAIL,
+                "to": [user.email],
+                "subject": subject,
+                "html": mail_body
+            }
+            headers = {
+                "Authorization": f"Bearer {resend_api_key.strip()}",
+                "Content-Type": "application/json",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            }
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=json.dumps(payload).encode("utf-8"),
+                headers=headers,
+                method="POST"
+            )
+            print("⚡ [奇門發信] 使用 Resend HTTP API 備援...")
+            with urllib.request.urlopen(req, timeout=15) as response:
+                res_body = response.read().decode("utf-8")
+                print(f"⚡ [奇門發信] 🎉 Resend 響應成功: {res_body}")
+            RESET_CODES[user.id] = {"code": code, "expires": datetime.utcnow() + timedelta(minutes=15)}
+            return {"status": "success", "message": "驗證碼已成功送達您的信箱"}
+        except urllib.error.HTTPError as http_err:
+            error_reply = http_err.read().decode("utf-8")
+            print(f"❌ [奇門發信] Resend 拒絕: {error_reply}")
+            last_error = f"發信服務商拒絕，原因: {error_reply}"
+        except Exception as e:
+            traceback.print_exc()
+            last_error = f"Resend 發信失敗: {str(e)}"
 
-    except urllib.error.HTTPError as http_err:
-        error_reply = http_err.read().decode("utf-8")
-        print(f"❌ [奇門發信] Resend 拒絕連線！官方真實回應內容為: {error_reply}")
-        raise HTTPException(status_code=400, detail=f"發信服務商拒絕，原因: {error_reply}")
-    except Exception as e:
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"HTTP 管道發信失敗: {str(e)}")
+    raise HTTPException(status_code=500, detail=last_error or "寄信失敗，請稍後再試")
 
 @router.post("/api/v1/auth/reset-password")
 async def reset_password(request: ResetPasswordRequest, db=Depends(get_db)):
