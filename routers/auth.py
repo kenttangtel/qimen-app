@@ -208,7 +208,7 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
     # ---- 方案 1：Gmail SMTP（可寄給任意信箱，優先使用）----
     if gmail_app_password:
         try:
-            sender = config.SENDER_EMAIL or "kenttangtel@gmail.com"
+            sender = (config.SENDER_EMAIL or "game92815867@gmail.com").strip()
             msg = MIMEText(mail_body, "html", "utf-8")
             msg["Subject"] = Header(subject, "utf-8")
             msg["From"] = sender
@@ -225,6 +225,8 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
             last_error = f"Gmail SMTP 失敗: {str(e)}"
             print(f"❌ [奇門發信] {last_error}")
             traceback.print_exc()
+
+    gmail_error = last_error
 
     # ---- 方案 2：Resend HTTP API（備援；免費帳號僅能寄給帳號擁有者）----
     if resend_api_key:
@@ -255,10 +257,14 @@ async def forgot_password(request: ForgotPasswordRequest, db=Depends(get_db)):
         except urllib.error.HTTPError as http_err:
             error_reply = http_err.read().decode("utf-8")
             print(f"❌ [奇門發信] Resend 拒絕: {error_reply}")
-            last_error = f"發信服務商拒絕，原因: {error_reply}"
+            resend_error = f"Resend 拒絕: {error_reply}"
         except Exception as e:
             traceback.print_exc()
-            last_error = f"Resend 發信失敗: {str(e)}"
+            resend_error = f"Resend 發信失敗: {str(e)}"
+        if gmail_error:
+            last_error = f"{gmail_error}；接著 {resend_error}"
+        else:
+            last_error = resend_error
 
     raise HTTPException(status_code=500, detail=last_error or "寄信失敗，請稍後再試")
 
