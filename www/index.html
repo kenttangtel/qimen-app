@@ -75,6 +75,40 @@
         .dark .glass-tabbar { background: rgba(15, 23, 42, 0.95); border-top: 1px solid rgba(255,255,255,0.1); }
         .glass-overlay { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 60;}
 
+        /* 🌟 墨金表單輸入框（登入彈窗） */
+        .auth-input {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(201,162,39,0.3);
+            color: #e8e2d4;
+        }
+        .auth-input::placeholder { color: rgba(216,207,184,0.4); }
+        .auth-input:focus { outline: none; border-color: var(--gold-400); box-shadow: 0 0 0 2px rgba(201,162,39,0.2); }
+        .auth-label { color: var(--gold-400); letter-spacing: 0.1em; }
+        .auth-icon { color: rgba(216,207,184,0.6); }
+        .auth-link { color: var(--gold-400); }
+        .auth-link:hover { color: var(--gold-300); }
+
+        /* 🌟 空狀態（報告 / 命盤） */
+        .empty-state-wrap { text-align: center; padding: 2.5rem 1rem; }
+        .empty-state-icon {
+            width: 5rem; height: 5rem; margin: 0 auto 1.25rem;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            background: rgba(201,162,39,0.08);
+            border: 1px solid rgba(201,162,39,0.28);
+            color: var(--gold-500);
+        }
+        .empty-state-title {
+            font-family: 'Noto Serif TC', serif; font-weight: 900;
+            font-size: 1.05rem; letter-spacing: 0.12em;
+            color: #a8841c; margin-bottom: 0.5rem;
+        }
+        .dark .empty-state-title { color: var(--gold-300); }
+        .empty-state-desc {
+            font-size: 0.78rem; line-height: 1.7; font-weight: 600;
+            color: #94a3b8; max-width: 15rem; margin: 0 auto 1.5rem;
+        }
+
         /* 🌟 按鈕物理回饋 */
         button, .tab-btn, [onclick] {
             transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), filter 0.1s !important;
@@ -484,11 +518,16 @@
 
         <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
             <div class="flex justify-between items-center mb-4 border-b border-slate-50 dark:border-slate-700 pb-3">
-                <h3 class="text-lg font-black text-slate-800 dark:text-slate-200 flex items-center gap-2"><i class="fa-solid fa-book-journal-whills text-blue-500"></i> 我的命盤庫</h3>
+                <h3 class="text-lg font-black text-slate-800 dark:text-slate-200 flex items-center gap-2"><i class="fa-solid fa-book-journal-whills text-gold"></i> 我的命盤庫</h3>
                 <button onclick="triggerVibration(); fetchHistoryAndSync()" class="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded-full active:scale-90 transition"><i class="fa-solid fa-rotate-right"></i> 刷新</button>
             </div>
-            <div id="destinyHistoryList" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1 no-scrollbar">
-                <div class="text-center text-slate-400 py-10 text-sm font-bold">請先登入帳號以查看歷史紀錄。</div>
+            <div id="destinyHistoryList" class="max-h-[50vh] overflow-y-auto pr-1 no-scrollbar">
+                <div class="empty-state-wrap">
+                    <div class="empty-state-icon"><svg viewBox="0 0 48 48" class="w-9 h-9"><use href="#ic-starchart"></use></svg></div>
+                    <div class="empty-state-title">解鎖你的命盤庫</div>
+                    <p class="empty-state-desc">登入後可無限儲存命盤、設為本命人，隨時回溯你的專屬運勢推算。</p>
+                    <button onclick="triggerVibration(); openAuthModal();" class="gold-btn font-black px-8 py-3 rounded-xl active:scale-95 transition tracking-widest" style="font-family:'Noto Serif TC',serif;">立即登入</button>
+                </div>
             </div>
         </div>
     </main>
@@ -496,11 +535,16 @@
     <main id="view-report" class="view-section max-w-4xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[calc(env(safe-area-inset-bottom)+6rem)]">
         <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
             <div class="flex justify-between items-center mb-4 border-b border-slate-50 dark:border-slate-700 pb-3">
-                <h3 class="text-lg font-black text-slate-800 dark:text-slate-200 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-blue-500"></i> 問事紀錄</h3>
+                <h3 class="text-lg font-black text-slate-800 dark:text-slate-200 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-gold"></i> 問事紀錄</h3>
                 <button onclick="triggerVibration(); fetchHistoryAndSync()" class="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded-full active:scale-90 transition"><i class="fa-solid fa-rotate-right"></i> 刷新</button>
             </div>
-            <div id="reportHistoryList" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1 no-scrollbar">
-                <div class="text-center text-slate-400 py-10 text-sm font-bold">請先登入帳號以查看歷史紀錄。</div>
+            <div id="reportHistoryList" class="max-h-[50vh] overflow-y-auto pr-1 no-scrollbar">
+                <div class="empty-state-wrap">
+                    <div class="empty-state-icon"><svg viewBox="0 0 48 48" class="w-9 h-9"><use href="#ic-bagua"></use></svg></div>
+                    <div class="empty-state-title">解鎖你的問事紀錄</div>
+                    <p class="empty-state-desc">登入後自動同步所有問事與解盤紀錄，隨時重溫每一次的天機洞察。</p>
+                    <button onclick="triggerVibration(); openAuthModal();" class="gold-btn font-black px-8 py-3 rounded-xl active:scale-95 transition tracking-widest" style="font-family:'Noto Serif TC',serif;">立即登入</button>
+                </div>
             </div>
         </div>
     </main>
@@ -508,10 +552,10 @@
     <main id="view-profile" class="view-section max-w-4xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[calc(env(safe-area-inset-bottom)+6rem)]">
         <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
             <div id="profileGuest" class="text-center py-10">
-                <div class="w-20 h-20 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-5"><i class="fa-solid fa-user-lock"></i></div>
-                <h2 class="text-xl font-black text-slate-800 dark:text-slate-200 mb-2">專屬個人中心</h2>
+                <div class="empty-state-icon" style="width:5rem;height:5rem;"><i class="fa-solid fa-user-lock text-2xl"></i></div>
+                <h2 class="text-xl font-black gold-gradient-text mb-2" style="font-family:'Noto Serif TC',serif;">專屬個人中心</h2>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-8 font-medium">登入解鎖大師深度推演、無限儲存命盤、及專屬本命人功能。</p>
-                <button onclick="triggerVibration(); openAuthModal();" class="w-full max-w-xs mx-auto bg-indigo-600 text-white font-black py-4 rounded-2xl shadow-lg active:scale-95 transition block">立即登入 / 註冊</button>
+                <button onclick="triggerVibration(); openAuthModal();" class="w-full max-w-xs mx-auto gold-btn font-black py-4 rounded-2xl active:scale-95 transition block tracking-widest" style="font-family:'Noto Serif TC',serif;">立即登入 / 註冊</button>
             </div>
 
             <div id="profileUser" style="display: none;" class="flex-col gap-6">
@@ -752,87 +796,87 @@
     </div>
       
     <div id="authModal" class="hidden fixed inset-0 glass-overlay flex justify-center items-center z-[110] p-4 transition-opacity">
-        <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl relative border border-slate-100 dark:border-slate-700">
-            <button onclick="closeAuthModal()" class="absolute top-4 right-5 text-slate-400 hover:text-slate-600 transition text-2xl font-bold">&times;</button>
+        <div class="ink-card rounded-3xl p-8 w-full max-w-md shadow-2xl relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-5 text-gold opacity-60 hover:opacity-100 transition text-2xl font-bold">&times;</button>
             
-            <h2 id="authTitle" class="text-2xl font-black text-slate-800 dark:text-slate-100 mb-6 text-center">歡迎回來</h2>
+            <h2 id="authTitle" class="text-2xl font-black gold-gradient-text mb-6 text-center" style="font-family:'Noto Serif TC',serif;">歡迎回來</h2>
             
             <div class="mb-4">
-                <label class="block text-slate-400 text-xs font-bold mb-2 ml-1">使用者帳號</label>
+                <label class="block auth-label text-xs font-bold mb-2 ml-1">使用者帳號</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-user"></i></span>
-                    <input type="text" id="auth_user" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-4 text-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition" placeholder="請輸入帳號">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center auth-icon"><i class="fa-solid fa-user"></i></span>
+                    <input type="text" id="auth_user" class="auth-input w-full rounded-xl py-3 pl-10 pr-4 transition" placeholder="請輸入帳號">
                 </div>
             </div>
 
             <div class="mb-1">
-                <label class="block text-slate-400 text-xs font-bold mb-2 ml-1">密碼</label>
+                <label class="block auth-label text-xs font-bold mb-2 ml-1">密碼</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-lock"></i></span>
-                    <input type="password" id="auth_pass" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-12 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition" placeholder="請輸入密碼">
-                    <span class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer text-slate-400 hover:text-purple-500 transition" onclick="togglePasswordVisibility('auth_pass', this)">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center auth-icon"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" id="auth_pass" class="auth-input w-full rounded-xl py-3 pl-10 pr-12 transition" placeholder="請輸入密碼">
+                    <span class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer auth-icon hover:text-gold-400 transition" onclick="togglePasswordVisibility('auth_pass', this)">
                         <i class="fa-solid fa-eye"></i>
                     </span>
                 </div>
             </div>
 
             <div id="confirmPasswordField" class="hidden mb-1 mt-3">
-                <label class="block text-slate-400 text-xs font-bold mb-2 ml-1">確認密碼</label>
+                <label class="block auth-label text-xs font-bold mb-2 ml-1">確認密碼</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-lock"></i></span>
-                    <input type="password" id="reg_pass_confirm" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-12 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition" placeholder="請再次確認密碼">
-                    <span class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer text-slate-400 hover:text-purple-500 transition" onclick="togglePasswordVisibility('reg_pass_confirm', this)">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center auth-icon"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" id="reg_pass_confirm" class="auth-input w-full rounded-xl py-3 pl-10 pr-12 transition" placeholder="請再次確認密碼">
+                    <span class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer auth-icon hover:text-gold-400 transition" onclick="togglePasswordVisibility('reg_pass_confirm', this)">
                         <i class="fa-solid fa-eye"></i>
                     </span>
                 </div>
             </div>
 
             <div id="forgotPasswordBtn" class="flex justify-end mb-4">
-                <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] text-purple-500 hover:text-purple-400 font-bold transition">忘記密碼？</button>
+                <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] auth-link font-bold transition">忘記密碼？</button>
             </div>
 
             <div id="emailField" class="hidden mb-6">
-                <label class="block text-slate-400 text-xs font-bold mb-2 ml-1">電子郵件 (用於找回密碼)</label>
+                <label class="block auth-label text-xs font-bold mb-2 ml-1">電子郵件 (用於找回密碼)</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-envelope"></i></span>
-                    <input type="email" id="reg_email" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-4 text-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition" placeholder="example@gmail.com">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center auth-icon"><i class="fa-solid fa-envelope"></i></span>
+                    <input type="email" id="reg_email" class="auth-input w-full rounded-xl py-3 pl-10 pr-4 transition" placeholder="example@gmail.com">
                 </div>
             </div>
 
             <button id="authSubmitBtn" onclick="handleAuth()" class="w-full gold-btn font-black py-4 rounded-xl active:scale-95 transition-all mb-6 tracking-widest" style="font-family:'Noto Serif TC',serif;">確認送出</button>
             
-            <p class="text-center text-sm text-slate-500 font-bold">
+            <p class="text-center text-sm opacity-70 font-bold" style="color:#e8e2d4;">
                 <span id="authSwitchText">還沒有帳號嗎？</span>
-                <button onclick="toggleAuthMode()" id="authSwitchBtn" class="text-purple-600 hover:underline ml-1">立即註冊</button>
+                <button onclick="toggleAuthMode()" id="authSwitchBtn" class="auth-link hover:underline ml-1">立即註冊</button>
             </p>
         </div>
     </div>
 
     <div id="forgotPasswordModal" class="fixed inset-0 glass-overlay flex justify-center items-center z-[115] p-4 hidden">
-        <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl relative border border-slate-100 dark:border-slate-700 text-slate-800 dark:text-slate-100">
-            <button onclick="closeForgotPasswordModal()" class="absolute top-4 right-5 text-slate-400 hover:text-slate-600 transition text-2xl font-bold">&times;</button>
-            <h3 class="text-2xl font-black text-center mb-6 tracking-wide">找回您的密碼</h3>
+        <div class="ink-card rounded-3xl p-8 w-full max-w-md shadow-2xl relative">
+            <button onclick="closeForgotPasswordModal()" class="absolute top-4 right-5 text-gold opacity-60 hover:opacity-100 transition text-2xl font-bold">&times;</button>
+            <h3 class="text-2xl font-black gold-gradient-text text-center mb-6 tracking-wide" style="font-family:'Noto Serif TC',serif;">找回您的密碼</h3>
             
             <div id="forgotStep1">
-                <label class="block text-slate-400 text-xs font-bold mb-2 ml-1">請輸入您的註冊帳號或電子信箱：</label>
+                <label class="block auth-label text-xs font-bold mb-2 ml-1">請輸入您的註冊帳號或電子信箱：</label>
                 <div class="relative mb-5">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500"><i class="fa-solid fa-envelope"></i></span>
-                    <input type="text" id="forgotAccountInput" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-4 text-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition" placeholder="Username or Email">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center auth-icon"><i class="fa-solid fa-envelope"></i></span>
+                    <input type="text" id="forgotAccountInput" class="auth-input w-full rounded-xl py-3 pl-10 pr-4 transition" placeholder="Username or Email">
                 </div>
                 <button onclick="submitForgotPasswordEmail()" id="forgotSendBtn" class="w-full gold-btn font-black py-4 rounded-xl active:scale-95 transition-all tracking-widest" style="font-family:'Noto Serif TC',serif;">發送安全驗證碼</button>
             </div>
 
             <div id="forgotStep2" class="hidden">
-                <div class="bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800/50 rounded-xl p-3 text-xs text-indigo-700 dark:text-indigo-400 mb-5 text-center font-bold">
+                <div class="rounded-xl p-3 text-xs mb-5 text-center font-bold" style="background:rgba(201,162,39,0.1);border:1px solid rgba(201,162,39,0.3);color:var(--gold-300);">
                     <i class="fa-solid fa-circle-info mr-1"></i> 驗證碼已發送，請檢查您的垃圾郵件箱。
                 </div>
-                <label class="block text-slate-400 text-xs font-bold mb-2 ml-1">6 位數驗證碼：</label>
-                <input type="text" id="forgotCodeInput" maxlength="6" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-4 text-center font-mono tracking-widest text-lg mb-4 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 dark:text-slate-100" placeholder="000000">
+                <label class="block auth-label text-xs font-bold mb-2 ml-1">6 位數驗證碼：</label>
+                <input type="text" id="forgotCodeInput" maxlength="6" class="auth-input w-full rounded-xl py-3 px-4 text-center font-mono tracking-widest text-lg mb-4 transition" placeholder="000000">
                 
-                <label class="block text-slate-400 text-xs font-bold mb-2 ml-1">設定您的全新密碼：</label>
-                <input type="password" id="forgotNewPasswordInput" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-4 mb-6 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 dark:text-slate-100" placeholder="請輸入新密碼">
+                <label class="block auth-label text-xs font-bold mb-2 ml-1">設定您的全新密碼：</label>
+                <input type="password" id="forgotNewPasswordInput" class="auth-input w-full rounded-xl py-3 px-4 mb-6 transition" placeholder="請輸入新密碼">
                 
-                <button onclick="submitResetPasswordFinal()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black py-4 rounded-xl shadow-lg shadow-emerald-500/30 hover:scale-[1.02] active:scale-95 transition-all">確認修改並登入</button>
+                <button onclick="submitResetPasswordFinal()" class="w-full gold-btn font-black py-4 rounded-xl active:scale-95 transition-all tracking-widest" style="font-family:'Noto Serif TC',serif;">確認修改並登入</button>
             </div>
         </div>
     </div>   
@@ -1573,13 +1617,25 @@ async function triggerVibration() {
     // ==========================================
     // 📜 6. 歷史紀錄與本命人管理
     // ==========================================
+    const INK_LOADING_HTML = '<div class="empty-state-wrap"><div class="empty-state-icon"><i class="fa-solid fa-spinner fa-spin text-xl"></i></div><div class="empty-state-title">正在感應天機</div><p class="empty-state-desc">正在同步你的歷史紀錄，請稍候...</p></div>';
+    function inkEmptyStateHtml(type) {
+        const isDestiny = type === 'destiny';
+        const icon = isDestiny ? '#ic-starchart' : '#ic-bagua';
+        const title = isDestiny ? '尚未建立命盤' : '尚無問事紀錄';
+        const desc = isDestiny ? '點擊上方「新增命盤」，建立你的第一張專屬命盤。' : '回到排盤頁起一卦，你的問事紀錄就會出現在這裡。';
+        const action = isDestiny
+            ? `<button onclick="triggerVibration(); openDestinyModal();" class="gold-btn font-black px-8 py-3 rounded-xl active:scale-95 transition tracking-widest" style="font-family:'Noto Serif TC',serif;">新增命盤</button>`
+            : `<button onclick="triggerVibration(); switchView('view-matrix', document.querySelectorAll('.tab-btn')[0]); window.scrollTo({top:0,behavior:'smooth'});" class="gold-btn font-black px-8 py-3 rounded-xl active:scale-95 transition tracking-widest" style="font-family:'Noto Serif TC',serif;">開始問事</button>`;
+        return `<div class="empty-state-wrap"><div class="empty-state-icon"><svg viewBox="0 0 48 48" class="w-9 h-9"><use href="${icon}"></use></svg></div><div class="empty-state-title">${title}</div><p class="empty-state-desc">${desc}</p>${action}</div>`;
+    }
+
     async function fetchHistoryAndSync(isSilent = false) {
         const t = await getAuthToken(); 
         if(!t) return;
         try {
             if (!isSilent) {
-                document.getElementById('destinyHistoryList').innerHTML = '<div class="text-center text-slate-400 py-10 text-sm font-bold"><i class="fa-solid fa-spinner fa-spin"></i> 載入中...</div>';
-                document.getElementById('reportHistoryList').innerHTML = '<div class="text-center text-slate-400 py-10 text-sm font-bold"><i class="fa-solid fa-spinner fa-spin"></i> 載入中...</div>';
+                document.getElementById('destinyHistoryList').innerHTML = INK_LOADING_HTML;
+                document.getElementById('reportHistoryList').innerHTML = INK_LOADING_HTML;
             }
 
             const res = await fetch(`${API_BASE_URL}/api/v1/history/list`, { method: 'POST', headers: buildAuthorizedHeaders(t) });
@@ -1607,7 +1663,7 @@ async function triggerVibration() {
         const targetId = type === 'destiny' ? 'destinyHistoryList' : 'reportHistoryList';
         const container = document.getElementById(targetId);
         if (dataList.length === 0) { 
-            container.innerHTML = '<div class="text-center py-10 opacity-30">尚無紀錄</div>';
+            container.innerHTML = inkEmptyStateHtml(type);
             return; 
         }
 
