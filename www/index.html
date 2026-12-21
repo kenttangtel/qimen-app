@@ -55,6 +55,14 @@
             background: transparent; color: var(--gold-500) !important;
             border: 1.5px solid var(--gold-500);
         }
+        .ink-btn {
+            background: linear-gradient(160deg, #1f1d24 0%, #131216 100%);
+            color: var(--gold-300) !important;
+            border: 1px solid rgba(201,162,39,0.45);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(232,207,138,0.12);
+        }
+        .ink-btn:hover { border-color: var(--gold-500); box-shadow: 0 4px 20px rgba(201,162,39,0.3); }
+        .dark .ink-btn { color: var(--gold-500) !important; }
         .ink-card {
             background: linear-gradient(160deg, #1f1d24 0%, #131216 100%);
             border: 1px solid rgba(201,162,39,0.22);
@@ -632,21 +640,21 @@
                 </div>
             </div>
             <div id="resultActions" class="mt-0 p-6 flex flex-col md:flex-row justify-center gap-3 border-t border-slate-100 bg-slate-50 hidden no-print">
-                <div class="flex items-center bg-indigo-500 rounded-xl shadow-md transition-all" id="voiceBtnGroup">
-                    <button id="voiceBtn" onclick="triggerVibration(); toggleVoice()" class="text-white px-4 py-3 font-bold active:scale-95 transition flex-grow flex justify-center items-center gap-2 border-r border-indigo-400">
+                <div class="gold-btn flex items-center rounded-xl shadow-md transition-all" id="voiceBtnGroup">
+                    <button id="voiceBtn" onclick="triggerVibration(); toggleVoice()" class="px-4 py-3 font-bold active:scale-95 transition flex-grow flex justify-center items-center gap-2" style="color:inherit;border-right:1px solid currentColor;">
                         <i class="fa-solid fa-volume-high"></i> 語音播報
                     </button>
                     <div class="relative flex items-center">
-                        <select id="voiceLang" onchange="triggerVibration(); saveVoiceLang()" class="bg-transparent text-white font-bold pl-3 pr-6 py-3 outline-none cursor-pointer appearance-none text-sm z-10">
+                        <select id="voiceLang" onchange="triggerVibration(); saveVoiceLang()" class="bg-transparent font-bold pl-3 pr-6 py-3 outline-none cursor-pointer appearance-none text-sm z-10" style="color:inherit;">
                             <option value="zh-HK" class="text-slate-800">🇭🇰 粵語</option>
                             <option value="zh-TW" class="text-slate-800">🇹🇼 國語</option>
                         </select>
-                        <i class="fa-solid fa-caret-down text-indigo-200 text-xs absolute right-2 z-0"></i>
+                        <i class="fa-solid fa-caret-down text-xs absolute right-2 z-0" style="color:inherit;opacity:.7;"></i>
                     </div>
                 </div>
                 
-                <button id="igBtn" onclick="triggerVibration(); sharePrediction()" class="bg-gradient-to-r from-pink-500 to-orange-50 text-white px-6 py-3 rounded-xl font-bold shadow-md active:scale-95 transition flex justify-center items-center gap-2"><i class="fa-solid fa-share-nodes"></i> 分享</button>
-                <button id="pdfBtn" onclick="triggerVibration(); downloadPDF()" class="bg-slate-800 text-white px-6 py-3 rounded-xl font-bold shadow-md active:scale-95 transition flex justify-center items-center gap-2"><i class="fa-solid fa-file-pdf"></i> 儲存 PDF</button>
+                <button id="igBtn" onclick="triggerVibration(); sharePrediction()" class="gold-btn-outline px-6 py-3 rounded-xl font-bold active:scale-95 transition flex justify-center items-center gap-2"><i class="fa-solid fa-share-nodes"></i> 分享</button>
+                <button id="pdfBtn" onclick="triggerVibration(); downloadPDF()" class="ink-btn px-6 py-3 rounded-xl font-bold active:scale-95 transition flex justify-center items-center gap-2"><i class="fa-solid fa-file-pdf"></i> 儲存 PDF</button>
             </div>
         </div>
     </div>
@@ -2257,16 +2265,16 @@ if (summaryMatch && summaryMatch[1]) {
     function toggleVoice() {
         if (!('speechSynthesis' in window)) { showToast("您的瀏覽器不支援語音播報功能", true); return; }
         const btn = document.getElementById('voiceBtn'); const group = document.getElementById('voiceBtnGroup'); const langSelect = document.getElementById('voiceLang');
-        if (isSpeaking) { window.speechSynthesis.cancel(); isSpeaking = false; btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> 語音播報'; group.classList.remove('animate-pulse', 'bg-indigo-700'); group.classList.add('bg-indigo-500'); return; }
+        if (isSpeaking) { window.speechSynthesis.cancel(); isSpeaking = false; btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> 語音播報'; group.classList.remove('animate-pulse', 'ink-btn'); group.classList.add('gold-btn'); return; }
         let aiTextContainer = document.getElementById('aiInterpretationText'); let textToRead = aiTextContainer ? aiTextContainer.innerText : document.getElementById('masterContent').innerText;
         if (!textToRead) return;
         textToRead = textToRead.replace(/推演報告生成中.../g, '');
         masterUtterance = new SpeechSynthesisUtterance(textToRead); masterUtterance.lang = langSelect.value; masterUtterance.rate = 0.95; masterUtterance.pitch = 1.0;
         const voices = window.speechSynthesis.getVoices();
         if (langSelect.value === 'zh-HK') { const hkVoice = voices.find(v => v.lang === 'zh-HK' || v.lang === 'yue-HK'); if (hkVoice) masterUtterance.voice = hkVoice; } else { const twVoice = voices.find(v => v.lang === 'zh-TW' || v.lang === 'zh-CN'); if (twVoice) masterUtterance.voice = twVoice; }
-        masterUtterance.onend = function() { isSpeaking = false; if (btn) { btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> 語音播報'; group.classList.remove('animate-pulse', 'bg-indigo-700'); group.classList.add('bg-indigo-500'); } };
+        masterUtterance.onend = function() { isSpeaking = false; if (btn) { btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> 語音播報'; group.classList.remove('animate-pulse', 'ink-btn'); group.classList.add('gold-btn'); } };
         if (voices.length === 0) { window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.speak(masterUtterance); } else { window.speechSynthesis.speak(masterUtterance); }
-        isSpeaking = true; btn.innerHTML = '<i class="fa-solid fa-stop"></i> 停止播報'; group.classList.add('animate-pulse', 'bg-indigo-700'); group.classList.remove('bg-indigo-500');
+        isSpeaking = true; btn.innerHTML = '<i class="fa-solid fa-stop"></i> 停止播報'; group.classList.add('animate-pulse', 'ink-btn'); group.classList.remove('gold-btn');
     }
 
     async function handleDeleteAccount() {
