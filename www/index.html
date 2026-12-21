@@ -187,12 +187,12 @@
         .master-content-wrapper { background-color: #ffffff !important; color: #1e293b !important; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; }
         .master-content { font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; line-height: 1.8; font-size: 1.05rem; padding: 25px; background: white !important; }
         
-        .report-header h1 { font-size: 1.8rem; font-weight: 900; color: #1e3a8a !important; text-align: center; margin-bottom: 20px; }
-        .master-content h2 { font-size: 1.3rem; font-weight: 900; color: #1e3a8a !important; margin-top: 30px; margin-bottom: 15px; border-left: 6px solid #1e3a8a !important; padding-left: 15px; background: #f1f5f9 !important; }
-        .master-content h3 { font-size: 1.1rem; font-weight: 900; color: #334155 !important; margin-top: 20px; }
+        .report-header h1 { font-size: 1.8rem; font-weight: 900; color: #a8841c !important; text-align: center; margin-bottom: 20px; }
+        .master-content h2 { font-size: 1.3rem; font-weight: 900; color: #a8841c !important; margin-top: 30px; margin-bottom: 15px; border-left: 6px solid #c9a227 !important; padding-left: 15px; background: #faf6ea !important; }
+        .master-content h3 { font-size: 1.1rem; font-weight: 900; color: #4a4032 !important; margin-top: 20px; }
         
-        .master-content p, .master-content li { color: #1e293b !important; text-align: justify; }
-        .master-content blockquote { background: #f8fafc !important; border-left: 4px solid #94a3b8 !important; color: #475569 !important; font-weight: bold; margin: 15px 0; padding: 12px; border: 1px solid #e2e8f0; border-left-width: 4px; }
+        .master-content p, .master-content li { color: #2b2b2b !important; text-align: justify; }
+        .master-content blockquote { background: #faf6ea !important; border-left: 4px solid #c9a227 !important; color: #5a4a2a !important; font-weight: bold; margin: 15px 0; padding: 12px; border: 1px solid #e5dfd3; border-left-width: 4px; }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .tab-active { color: var(--gold-600) !important; font-weight: 900; }
@@ -202,25 +202,25 @@
 
         .html2pdf__page-break { page-break-before: always !important; display: block; width: 100%; height: 0; border: none; margin: 0; padding: 0; clear: both; }
         
-        .report-print-mode { background: #ffffff !important; color: #000000 !important; padding: 20px !important; box-shadow: none !important; border: none !important; }
+        .report-print-mode { background: #fdfbf7 !important; color: #2b2b2b !important; padding: 20px !important; box-shadow: none !important; border: none !important; }
         .report-print-mode * { font-weight: 800 !important; -webkit-font-smoothing: antialiased; }
         
-        .report-print-mode .wx-wood { color: #059669 !important; } 
-        .report-print-mode .wx-fire { color: #dc2626 !important; } 
-        .report-print-mode .wx-earth { color: #92400e !important; } 
-        .report-print-mode .wx-metal { color: #b45309 !important; } 
-        .report-print-mode .wx-water { color: #1e40af !important; } 
+        .report-print-mode .wx-wood { color: #15803d !important; }
+        .report-print-mode .wx-fire { color: #b8352c !important; }
+        .report-print-mode .wx-earth { color: #8b4513 !important; }
+        .report-print-mode .wx-metal { color: #a8841c !important; }
+        .report-print-mode .wx-water { color: #2563eb !important; }
         
         .report-print-mode .pdf-cover-page { page-break-after: always; overflow: hidden; }
-        .report-print-mode .qimen-grid { gap: 1px !important; border: 2px solid #000000 !important; }
-        .report-print-mode .palace-card { min-height: 95px !important; padding: 4px !important; padding-bottom: 10px !important; border: 1px solid #000000 !important; background-color: #ffffff !important; }
-        .report-print-mode .bg-center { background-color: #fffbeb !important; }
+        .report-print-mode .qimen-grid { gap: 1px !important; border: 2px solid #c9a227 !important; }
+        .report-print-mode .palace-card { min-height: 95px !important; padding: 4px !important; padding-bottom: 10px !important; border: 1px solid #d9c896 !important; background-color: #fffdf8 !important; }
+        .report-print-mode .bg-center { background-color: #faf6ea !important; }
         
         .report-print-mode .palace-card .text-2xl { font-size: 1.2rem !important; }
         .report-print-mode .palace-card .text-xl { font-size: 1.0rem !important; }
         .report-print-mode .report-board-section { padding: 12px !important; margin-bottom: 0 !important; }
         
-        .report-print-mode #qimenInfoGrid { font-size: 0.75rem !important; display: flex !important; flex-direction: column !important; gap: 3px !important; color: #000000 !important; }
+        .report-print-mode #qimenInfoGrid { font-size: 0.75rem !important; display: flex !important; flex-direction: column !important; gap: 3px !important; color: #4a4032 !important; }
         .report-print-mode #baziTable { transform: scale(0.95); transform-origin: top left; margin-bottom: 12px !important; }
         
         @media (min-width: 640px) {
@@ -1944,13 +1944,13 @@ let summaryCardHtml = '';
 if (summaryMatch && summaryMatch[1]) {
     const cleanSummary = summaryMatch[1].replace(/[*_]/g, '').trim();
     summaryCardHtml = `
-        <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-5 rounded-2xl shadow-xl mb-6 border border-indigo-500/30">
+        <div class="ink-card p-5 rounded-2xl mb-6" style="border-color:rgba(201,162,39,0.4);">
             <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-black tracking-widest text-amber-300 bg-amber-900/40 px-3 py-1 rounded-full border border-amber-500/30">🌟 三秒天機摘要</span>
-                <span class="text-xs text-indigo-300 font-bold">直覺解讀</span>
+                <span class="text-xs font-black tracking-widest px-3 py-1 rounded-full" style="color:#f7e9c4; background:rgba(184,53,44,0.35); border:1px solid rgba(184,53,44,0.6);">三秒天機摘要</span>
+                <span class="text-xs font-bold" style="color:var(--gold-400);">直覺解讀</span>
             </div>
-            <h2 class="text-lg font-black text-amber-200 mt-1 mb-1" style="border:none !important; background:transparent !important; padding:0 !important; margin:0 !important;">「${cleanSummary}」</h2>
-            <p class="text-[0.75rem] text-indigo-200 opacity-80">詳細宮位分析與行動方針請參考下方完整解盤。</p>
+            <h2 class="text-lg font-black mt-1 mb-1" style="border:none !important; background:transparent !important; padding:0 !important; margin:2px 0 4px !important; color:#e8cf8a; font-family:'Noto Serif TC',serif;">「${cleanSummary}」</h2>
+            <p class="text-[0.75rem]" style="color:#d8cfb8;">詳細宮位分析與行動方針請參考下方完整解盤。</p>
         </div>
     `;
 }         
@@ -1964,7 +1964,7 @@ if (summaryMatch && summaryMatch[1]) {
                     
                     let rawInfoBox = document.getElementById('infoBox') ? document.getElementById('infoBox').innerHTML : '';
                     let rawGrid = document.getElementById('gridContainer') ? document.getElementById('gridContainer').innerHTML : '';
-                    const cleanForPrint = (html) => { return html.replace(/dark:[^\s"']+/g, '').replace(/text-slate-400/g, 'text-slate-600').replace(/text-slate-300/g, 'text-slate-800').replace(/text-slate-200/g, 'text-slate-800').replace(/text-indigo-400/g, 'text-indigo-700'); };
+                    const cleanForPrint = (html) => { return html.replace(/dark:[^\s"']+/g, '').replace(/text-slate-400/g, 'text-amber-800').replace(/text-slate-300/g, 'text-amber-900').replace(/text-slate-200/g, 'text-amber-900').replace(/text-indigo-400/g, 'text-amber-700').replace(/text-indigo-700/g, 'text-amber-800').replace(/text-blue-500/g, 'text-amber-700').replace(/text-blue-800/g, 'text-amber-800').replace(/text-blue-400/g, 'text-amber-700'); };
                     let infoBoxHtml = cleanForPrint(rawInfoBox); let gridHtml = cleanForPrint(rawGrid); let finalReportHtml = "";
 
                     if (type === 'destiny') {
@@ -2008,8 +2008,8 @@ if (summaryMatch && summaryMatch[1]) {
                             <footer style="margin-top: 50px; text-align: center;"><div style="width: 64px; height: 1px; background-color: #c4a661; margin: 0 auto 16px;"></div><p style="font-size: 0.7rem; color: #9ca3af; letter-spacing: 0.1em; text-transform: uppercase;">Destiny Analysis Report</p></footer>
                         </div>`;
                     } else {
-                        let visualBoardHtml = `<div class="report-board-section" style="padding: 12px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;"><h3 style="color:#1e3a8a; font-size: 1rem; font-weight: 900; margin-bottom: 12px; text-align: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;">【 盤局參數與九宮圖 】</h3><div style="display: flex; flex-wrap: wrap; gap: 15px; align-items: stretch;"><div style="flex: 1 1 200px; min-width: 30%;">${infoBoxHtml}</div><div style="flex: 2 1 350px; min-width: 60%;"><div class="qimen-grid" style="pointer-events: none; height: 100%;">${gridHtml}</div></div></div></div>`;
-                        let headerHtml = `<div style="border-bottom:2px solid #cbd5e1; padding-bottom:12px; margin-bottom:12px;"><h1 style="color:#1e3a8a; margin-bottom:10px; text-align:center; font-size: 1.4rem;">${req.main_title}</h1><div style="display:flex; gap:12px; text-align:left;"><div style="flex:1; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12px;"><b>主題：</b>${req.category}<br><b>求測：</b>${sName}<br><b>時間：</b>${req.time}${qHtml}</div><div style="flex:1; background:#fffbeb; padding:10px; border-radius:8px; border:1px solid #fde68a; font-size:13px; color:#78350f;"><b style="color:#b45309; display:block; margin-bottom:4px;">斷語金句</b>${goldenText}</div></div></div>`;
+                        let visualBoardHtml = `<div class="report-board-section" style="padding: 16px; background: #fdfbf7; border-radius: 12px; border: 1px solid #d9c896;"><h3 style="color:#a8841c; font-size: 1rem; font-weight: 900; margin-bottom: 14px; text-align: center; border-bottom: 2px solid #c9a227; padding-bottom: 9px; font-family:'Noto Serif TC',serif; letter-spacing: 0.1em;">【 盤局參數與九宮圖 】</h3><div style="display: flex; flex-wrap: wrap; gap: 15px; align-items: stretch;"><div style="flex: 1 1 200px; min-width: 30%;">${infoBoxHtml}</div><div style="flex: 2 1 350px; min-width: 60%;"><div class="qimen-grid" style="pointer-events: none; height: 100%; border-color:#c9a227 !important;">${gridHtml}</div></div></div></div>`;
+                        let headerHtml = `<div style="border-bottom:2px solid #c9a227; padding-bottom:14px; margin-bottom:16px;"><h1 style="margin-bottom:12px; text-align:center; font-size: 1.5rem; font-family:'Noto Serif TC',serif; letter-spacing: 0.12em; background:linear-gradient(135deg,#a8841c 0%,#c9a227 50%,#8f6f14 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:#a8841c;">${req.main_title}</h1><div style="display:flex; gap:12px; text-align:left;"><div style="flex:1; background:#fdfbf7; padding:12px; border-radius:8px; border:1px solid #d9c896; font-size:12px; color:#4a4032;"><b style="color:#a8841c;">主題：</b>${req.category}<br><b style="color:#a8841c;">求測：</b>${sName}<br><b style="color:#a8841c;">時間：</b>${req.time}${qHtml}</div><div style="flex:1; background:#faf6ea; padding:12px; border-radius:8px; border:1px solid #c9a227; font-size:13px; color:#5a4a2a;"><b style="color:#b8352c; display:block; margin-bottom:5px; font-family:'Noto Serif TC',serif; letter-spacing:0.1em;">斷語金句</b>${goldenText}</div></div></div>`;
                         finalReportHtml = `${summaryCardHtml}<div class="pdf-cover-page">${headerHtml}${visualBoardHtml}</div><div id="aiInterpretationText">${formattedBody}</div>`;
                     }
                     document.getElementById('masterContent').innerHTML = beautifyQimenText(finalReportHtml);
@@ -2237,8 +2237,8 @@ if (summaryMatch && summaryMatch[1]) {
         htmlText = htmlText.replace(/木/g, '<span style="color:#15803d;" class="font-bold text-lg mx-0.5">木</span>'); htmlText = htmlText.replace(/火/g, '<span style="color:#dc2626;" class="font-bold text-lg mx-0.5">火</span>');
         htmlText = htmlText.replace(/土/g, '<span style="color:#8b4513;" class="font-bold text-lg mx-0.5">土</span>'); htmlText = htmlText.replace(/金/g, '<span style="color:#d97706;" class="font-bold text-lg mx-0.5">金</span>');
         htmlText = htmlText.replace(/水/g, '<span style="color:#2563eb;" class="font-bold text-lg mx-0.5">水</span>');
-        htmlText = htmlText.replace(/(大吉|吉|順利|貴人)/g, '<span style="color: #b91c1c; background-color: #fee2e2; border: 1px solid #fca5a5; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.95em;">$&</span>');
-        htmlText = htmlText.replace(/(大凶|凶|阻礙|小人)/g, '<span style="color: #334155; background-color: #f1f5f9; border: 1px solid #cbd5e1; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.95em;">$&</span>');
+        htmlText = htmlText.replace(/(大吉|吉|順利|貴人)/g, '<span style="color: #b8352c; background-color: #fbe9e7; border: 1px solid #d9a29d; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.95em;">$&</span>');
+        htmlText = htmlText.replace(/(大凶|凶|阻礙|小人)/g, '<span style="color: #7a6a45; background-color: #f5f0e1; border: 1px solid #d9c896; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.95em;">$&</span>');
         return htmlText;
     }
 
