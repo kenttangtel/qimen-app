@@ -204,6 +204,14 @@
         
         .report-print-mode { background: #fdfbf7 !important; color: #2b2b2b !important; padding: 20px !important; box-shadow: none !important; border: none !important; }
         .report-print-mode * { font-weight: 800 !important; -webkit-font-smoothing: antialiased; }
+        /* html2pdf 會把節點克隆到 iframe，入場動畫會在那裡重頭播放；
+           palaceReveal 搭配 animation-fill-mode:both，延遲中的宮位會停在 opacity:0 而消失在 PDF。 */
+        .report-print-mode *,
+        .report-print-mode *::before,
+        .report-print-mode *::after {
+            animation: none !important;
+            transition: none !important;
+        }
         
         .report-print-mode .wx-wood { color: #15803d !important; }
         .report-print-mode .wx-fire { color: #b8352c !important; }
