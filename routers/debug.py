@@ -49,17 +49,10 @@ def debug_env(user=Depends(get_current_user)):
 
     optional_status = {k: bool(os.environ.get(k)) for k in OPTIONAL_ENVIRONMENT}
     combined = {**required_status, **optional_status}
-    brevo_key = os.environ.get("BREVO_API_KEY", "")
-    brevo_fingerprint = {
-        "length": len(brevo_key),
-        "prefix": brevo_key[:12],
-        "suffix": brevo_key[-8:],
-    } if brevo_key else None
     return {
         "env_present": combined,
         "required_ok": len(missing_required) == 0,
         "missing_required": missing_required,
-        "brevo_key_fingerprint": brevo_fingerprint,
     }
 
 
