@@ -88,7 +88,8 @@ async def health_check():
 async def serve_frontend():
     index_path = os.path.join(WWW_DIR, "index.html")
     with open(index_path, "r", encoding="utf-8") as f:
-        return f.read()
+        content = f.read()
+    return HTMLResponse(content=content, media_type="text/html; charset=utf-8")
 
 
 @app.get("/privacy.html", response_class=HTMLResponse)
@@ -115,6 +116,21 @@ async def get_manifest():
 async def get_sw():
     sw_path = os.path.join(WWW_DIR, "sw.js")
     return FileResponse(sw_path, media_type="application/javascript")
+
+
+@app.get("/opencc-t2cn.js")
+async def get_opencc():
+    """OpenCC 繁體→簡體字典（介面簡體模式即時轉換用）。
+    與 /static/opencc-t2cn.js 指向同一份檔案，讓 Capacitor 相對路徑與線上根路徑都可用。"""
+    path = os.path.join(WWW_DIR, "opencc-t2cn.js")
+    return FileResponse(path, media_type="application/javascript; charset=utf-8")
+
+
+@app.get("/qimen-bundle.js")
+async def get_bundle():
+    """ASCII 外殼載入器（線上缺 charset 時避免亂碼）。與 /static/qimen-bundle.js 同檔。"""
+    path = os.path.join(WWW_DIR, "qimen-bundle.js")
+    return FileResponse(path, media_type="application/javascript; charset=utf-8")
 
 
 app.include_router(divination.router)
