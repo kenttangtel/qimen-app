@@ -647,7 +647,7 @@
                     <div class="relative flex items-center">
                         <select id="voiceLang" onchange="triggerVibration(); saveVoiceLang()" class="bg-transparent font-bold pl-3 pr-6 py-3 outline-none cursor-pointer appearance-none text-sm z-10" style="color:inherit;">
                             <option value="zh-HK" class="text-slate-800">🇭🇰 粵語</option>
-                            <option value="zh-TW" class="text-slate-800">🇹🇼 國語</option>
+                            <option value="zh-CN" class="text-slate-800">🇨🇳 國語</option>
                         </select>
                         <i class="fa-solid fa-caret-down text-xs absolute right-2 z-0" style="color:inherit;opacity:.7;"></i>
                     </div>
@@ -2259,7 +2259,7 @@ if (summaryMatch && summaryMatch[1]) {
     }
 
     let isSpeaking = false; let masterUtterance = null;
-    setTimeout(() => { const savedLang = localStorage.getItem('qimen_voice_lang'); if (savedLang && document.getElementById('voiceLang')) { document.getElementById('voiceLang').value = savedLang; } }, 500);
+    setTimeout(() => { const savedLang = localStorage.getItem('qimen_voice_lang'); const sel = document.getElementById('voiceLang'); if (sel) { const valid = Array.from(sel.options).some(o => o.value === savedLang); sel.value = valid ? savedLang : 'zh-CN'; } }, 500);
     function saveVoiceLang() { const lang = document.getElementById('voiceLang').value; localStorage.setItem('qimen_voice_lang', lang); if (isSpeaking) toggleVoice(); }
 
     function toggleVoice() {
@@ -2271,7 +2271,7 @@ if (summaryMatch && summaryMatch[1]) {
         textToRead = textToRead.replace(/推演報告生成中.../g, '');
         masterUtterance = new SpeechSynthesisUtterance(textToRead); masterUtterance.lang = langSelect.value; masterUtterance.rate = 0.95; masterUtterance.pitch = 1.0;
         const voices = window.speechSynthesis.getVoices();
-        if (langSelect.value === 'zh-HK') { const hkVoice = voices.find(v => v.lang === 'zh-HK' || v.lang === 'yue-HK'); if (hkVoice) masterUtterance.voice = hkVoice; } else { const twVoice = voices.find(v => v.lang === 'zh-TW' || v.lang === 'zh-CN'); if (twVoice) masterUtterance.voice = twVoice; }
+        if (langSelect.value === 'zh-HK') { const hkVoice = voices.find(v => v.lang === 'zh-HK' || v.lang === 'yue-HK'); if (hkVoice) masterUtterance.voice = hkVoice; } else { const cnVoice = voices.find(v => v.lang === 'zh-CN' || v.lang.toLowerCase() === 'zh_cn' || v.lang === 'zh-Hans-CN' || v.lang === 'cmn-Hans-CN') || voices.find(v => /^zh[-_]CN$/i.test(v.lang) || /^zh[-_]Hans/i.test(v.lang)) || voices.find(v => v.lang.toLowerCase().startsWith('zh')); if (cnVoice) masterUtterance.voice = cnVoice; }
         masterUtterance.onend = function() { isSpeaking = false; if (btn) { btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> 語音播報'; group.classList.remove('animate-pulse', 'ink-btn'); group.classList.add('gold-btn'); } };
         if (voices.length === 0) { window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.speak(masterUtterance); } else { window.speechSynthesis.speak(masterUtterance); }
         isSpeaking = true; btn.innerHTML = '<i class="fa-solid fa-stop"></i> 停止播報'; group.classList.add('animate-pulse', 'ink-btn'); group.classList.remove('gold-btn');
