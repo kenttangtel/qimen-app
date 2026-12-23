@@ -62,6 +62,7 @@ class CalculationRequest(BaseModel):
     status: str = ""
     token: str = ""
     main_title: str = ""
+    lang: str = "zh-Hant"  # 介面語言：zh-Hant（繁體）/ zh-Hans（简体）
 
 
 class AuthRequest(BaseModel):

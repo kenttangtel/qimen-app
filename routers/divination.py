@@ -208,7 +208,9 @@ def clean_stream_content(text: str) -> str:
     """
     chinese_patterns = [
         (r"語言模型", "推演系統"),
+        (r"语言模型", "推演系统"),
         (r"人工智慧", "數理邏輯"),
+        (r"人工智能", "数理逻辑"),
         (r"模型", "演算法"),
     ]
     ascii_patterns = [
@@ -456,6 +458,7 @@ async def interpret_matrix(
         # 🌟 歷史紀錄交叉分析
         seeker_info_prompt = ""
         is_destiny = "「命盤」" in request.category
+        is_simplified = (request.lang or "").lower().replace("_", "-") in ("zh-hans", "zh-cn", "zh-sg", "zh-hans-cn")
 
         if is_vip and not is_destiny:
             seeker_match = re.search(r"\(求測人：(.*?)\)", request.question)
@@ -656,6 +659,12 @@ async def interpret_matrix(
 
         token_queue = asyncio.Queue()
 
+        system_prompt = (
+            "你是香港頂級奇門遁甲大師，語氣莊重專業、客觀權威。請務必全程使用「香港繁體中文的書面語」進行解答（符合香港人的閱讀習慣，避免內地網絡用語，但保持高級命理顯問的質感）。絕對禁止透露機器人或技術身份。"
+            if not is_simplified
+            else "你是頂級奇門遁甲大師，語氣莊重專業、客觀權威。請務必全程使用「簡體中文書面語」進行解答（符合內地讀者的閱讀習慣，用詞自然規範，但保持高級命理玄學的質感）。所有輸出（包括標題、表格與段落名稱）一律使用簡體中文，不得混用繁體字。絕對禁止透露機器人或技術身份。"
+        )
+
         async def generate():
             async def fetch_deepseek_stream():
                 try:
@@ -664,7 +673,7 @@ async def interpret_matrix(
                         messages=[
                             {
                                 "role": "system",
-                                "content": "你是香港頂級奇門遁甲大師，語氣莊重專業、客觀權威。請務必全程使用「香港繁體中文的書面語」進行解答（符合香港人的閱讀習慣，避免內地網絡用語，但保持高級命理顯問的質感）。絕對禁止透露機器人或技術身份。",
+                                "content": system_prompt,
                             },
                             {"role": "user", "content": prompt},
                         ],

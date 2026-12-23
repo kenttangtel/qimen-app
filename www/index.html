@@ -17,6 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="opencc-t2cn.js"></script>
     
     <style>
         body { -webkit-tap-highlight-color: transparent; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
@@ -600,6 +601,15 @@
                         <i class="fa-solid fa-repeat text-slate-400 text-xs"></i>
                     </button>
 
+                    <!-- 介面語言：繁體 / 简体 -->
+                    <div class="w-full p-4 bg-slate-50 dark:bg-slate-700 rounded-2xl flex justify-between items-center">
+                        <div class="flex items-center gap-3 text-sm font-black text-slate-700 dark:text-slate-200"><i class="fa-solid fa-language text-indigo-500 w-5"></i> 介面語言</div>
+                        <div class="flex items-center gap-1.5" id="scriptToggle">
+                            <button type="button" data-script="zh-Hant" onclick="triggerVibration(); setScriptLang('zh-Hant')" class="lang-opt px-3 py-1.5 rounded-lg text-xs font-black transition border border-amber-400 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30">繁體</button>
+                            <button type="button" data-script="zh-Hans" onclick="triggerVibration(); setScriptLang('zh-Hans')" class="lang-opt px-3 py-1.5 rounded-lg text-xs font-black transition border border-transparent text-slate-400 dark:text-slate-500">简体</button>
+                        </div>
+                    </div>
+
                     <button onclick="triggerVibration(); window.open('https://qimen-app-xwie.onrender.com/privacy.html', '_blank');" class="w-full p-4 bg-slate-50 dark:bg-slate-700 rounded-2xl flex justify-between items-center active:scale-[0.98] transition">
                         <div class="flex items-center gap-3 text-sm font-black text-slate-700 dark:text-slate-200"><i class="fa-solid fa-shield-halved text-emerald-500 w-5"></i> 隱私權政策</div>
                         <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
@@ -651,6 +661,12 @@
                         </select>
                         <i class="fa-solid fa-caret-down text-xs absolute right-2 z-0" style="color:inherit;opacity:.7;"></i>
                     </div>
+                </div>
+
+                <!-- 報告文字：繁體 / 简体（與介面語言同步，切換會重新生成報告） -->
+                <div class="ink-btn flex items-center rounded-xl shadow-md transition-all" id="reportScriptGroup" title="選擇報告顯示的文字">
+                    <button id="reportScriptHant" onclick="triggerVibration(); setReportScript('zh-Hant')" class="px-4 py-3 font-bold active:scale-95 transition flex-grow flex justify-center items-center gap-2" style="color:inherit;border-right:1px solid currentColor;">繁體</button>
+                    <button id="reportScriptHans" onclick="triggerVibration(); setReportScript('zh-Hans')" class="px-4 py-3 font-bold active:scale-95 transition flex-grow flex justify-center items-center gap-2" style="color:inherit;">简体</button>
                 </div>
                 
                 <button id="igBtn" onclick="triggerVibration(); sharePrediction()" class="gold-btn-outline px-6 py-3 rounded-xl font-bold active:scale-95 transition flex justify-center items-center gap-2"><i class="fa-solid fa-share-nodes"></i> 分享</button>
@@ -907,6 +923,7 @@
 
     let currentMatrixData = [];
     let currentBazi = {};
+    let lastInterpretationReq = null;   // 上一次推演請求（供切換報告文字時重跑）
     let selectedCategory = '';
     let currentReportTitle = '';
     let pendingInterpretationType = '';
@@ -1880,7 +1897,11 @@ async function triggerVibration() {
     // ==========================================
     // 🧠 7. 大師 AI 深度推演
     // ==========================================
-    async function executeInterpretation() {
+    async function executeInterpretation(replayReq = null) {
+        if (lastInterpretationReq && lastInterpretationReq.token) {
+            showToast("推演進行中，請稍候片刻。", false);
+            return;
+        }
         showLoading("大師推演中...");
         const masterResultBox = document.getElementById('masterResultBoxContainer');
         const masterContent = document.getElementById('masterContent');
@@ -1905,6 +1926,15 @@ async function triggerVibration() {
         let sName = targetSeeker ? targetSeeker.name : "";
         let shortQ = "";
 
+        if (replayReq) {
+            // 切換報告文字時重跑：沿用上次請求參數，只換語言
+            req = Object.assign({}, replayReq, { token: t, lang: getScriptLang() });
+            tempSelectedSeekerId = replayReq.seekerId || tempSelectedSeekerId;
+            targetSeeker = (window.destinySeekers && tempSelectedSeekerId) ? window.destinySeekers.find(s => s.id === tempSelectedSeekerId) : null;
+            sName = targetSeeker ? targetSeeker.name : "";
+            shortQ = replayReq.shortQ || "";
+        }
+        else {
         if (type === 'divination') {
             req.time = document.getElementById('timeInput').value.replace('T', ' ');
             req.category = `「事盤」${selectedCategory}`;
@@ -1922,10 +1952,34 @@ async function triggerVibration() {
             sName = n;
             closeDestinyModal();
         }
-                
+        }   // end if (!replayReq)
+
+        // 🌐 報告文字跟隨介面語言：zh-Hant / zh-Hans
+        req.lang = getScriptLang();
+        req.seekerId = tempSelectedSeekerId || null;
+        req.shortQ = shortQ;
+        lastInterpretationReq = Object.assign({}, req);
+
+        // 🌐 盤面資料以繁體傳回，簡體介面下即時轉換一次（之後整份 renderUI 都會用簡體）
+        //    注意：不要把轉換後的 req 送回後端（後端判斷「命盤」/「事盤」等分類需要繁體）；
+        //    只在渲染前轉換一份計算結果。
+        var convertDeep = function(obj) {
+            if (obj === null || obj === undefined) return obj;
+            if (typeof obj === 'string') return window.zhConv ? window.zhConv(obj) : obj;
+            if (Array.isArray(obj)) return obj.map(convertDeep);
+            if (typeof obj === 'object') {
+                var out = {};
+                for (var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) out[k] = convertDeep(obj[k]); }
+                return out;
+            }
+            return obj;
+        };
+
         try {
             const calcRes = await fetch(`${CALC_API_URL}/api/v1/divination/calculate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ time: req.time }) });
-            const calcData = await calcRes.json(); renderUI(calcData); 
+            var calcData = await calcRes.json();
+            if (getScriptLang() === 'zh-Hans') calcData = convertDeep(calcData);
+            renderUI(calcData); 
         } catch (e) { console.error("盤局抓取失敗", e); }
 
         if (type === 'destiny') { 
@@ -2031,6 +2085,7 @@ if (summaryMatch && summaryMatch[1]) {
                     document.getElementById('masterContent').innerHTML = beautifyQimenText(finalReportHtml);
                 }
                 document.getElementById('resultActions').classList.remove('hidden');
+                if (typeof syncReportScriptUI === 'function') syncReportScriptUI();
                 
                 try {
                     const saveRes = await fetch(`${API_BASE_URL}/api/v1/history/save`, {
@@ -2056,6 +2111,7 @@ if (summaryMatch && summaryMatch[1]) {
                 if (masterContent) masterContent.innerHTML = `<div class='text-center py-20 text-rose-500 font-bold'><i class='fa-solid fa-triangle-exclamation text-4xl mb-3'></i><p>推演失敗，請稍後重試。</p></div>`;
                 showToast("連線或推演異常，請重試", true);
             } finally {
+                lastInterpretationReq = null;
                 hideLoading();
             }
         }, 1000);
@@ -2371,9 +2427,11 @@ if (summaryMatch && summaryMatch[1]) {
             
             if (d.status === 'success') {
                 const r = d.data;
+                lastInterpretationReq = null;   // 舊報告不屬於目前這輪推演，切換文字時不自動重跑
                 document.getElementById('masterContent').innerHTML = r.report_text || "<div class='text-center py-10 text-slate-400'>無法解析紀錄內容</div>";
                 document.getElementById('masterResultBoxContainer').classList.remove('hidden');
                 document.getElementById('resultActions').classList.remove('hidden');
+                if (typeof syncReportScriptUI === 'function') syncReportScriptUI();
                 if (r.category && r.category.startsWith('「命盤」')) {
                     switchView('view-destiny', document.querySelectorAll('.tab-btn')[2]);
                     if(window.moveResultBoxTo) window.moveResultBoxTo('view-destiny');
@@ -2424,6 +2482,207 @@ if (summaryMatch && summaryMatch[1]) {
             fdDetail.style.display = 'none';
         }
     };
+
+    // ==========================================
+    // 🌐 10. 介面語言（繁體 / 简体）即時轉換層
+    //    - 介面文字以繁體為單一來源，開啟簡體時用 OpenCC 即時轉換
+    //    - 報告內容由後端 AI 直接以所選文字生成
+    // ==========================================
+    (function() {
+        var SCRIPT_LANG_KEY = 'qimen_ui_script';
+
+        function detectDefaultScript() {
+            try {
+                var nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
+                if (nav && (nav.indexOf('zh-cn') === 0 || nav.indexOf('zh-hans') === 0 || nav === 'zh')) return 'zh-Hans';
+            } catch (e) {}
+            return 'zh-Hant';
+        }
+
+        function getScriptLang() {
+            try {
+                var v = localStorage.getItem(SCRIPT_LANG_KEY);
+                if (v === 'zh-Hans' || v === 'zh-Hant') return v;
+            } catch (e) {}
+            return detectDefaultScript();
+        }
+
+        var zhConv = null;
+        try {
+            if (window.OpenCC && window.OpenCC.Converter) {
+                var baseConv = window.OpenCC.Converter({ from: 'hk', to: 'cn' });
+                // 常見詞組校正（避免出現「軟體 / 網路 / 螢幕」等台灣用語）
+                var fixedConv = window.OpenCC.CustomConverter([
+                    ['软体', '软件'],
+                    ['网路', '网络'],
+                    ['萤幕', '屏幕'],
+                    ['档案', '文件'],
+                    ['登入', '登录'],
+                    ['讯息', '信息'],
+                    ['连结', '链接'],
+                    ['记忆体', '内存'],
+                    ['帐号', '账号'],
+                    ['载入', '加载'],
+                    ['程式', '程序'],
+                    ['预设', '默认'],
+                    ['侦测', '检测'],
+                    ['介面', '界面'],
+                    ['介面', '界面'],
+                ]);
+                zhConv = function(s) { var out = baseConv(s); return fixedConv ? fixedConv(out) : out; };
+            }
+        } catch (e) { console.warn('OpenCC init failed, fallback to no conversion', e); }
+
+        function convertText(s) {
+            if (getScriptLang() !== 'zh-Hans') return s;
+            if (!zhConv) return s;
+            try { return zhConv(s); } catch (e) { return s; }
+        }
+
+        function shouldSkip(node) {
+            try {
+                var el = node.nodeType === 1 ? node : node.parentElement;
+                if (!el) return false;
+                if (el.closest && el.closest('script,style,noscript,textarea,svg,code,[data-no-i18n]')) return true;
+            } catch (e) {}
+            return false;
+        }
+
+        var observer = null;
+        var isConverting = false;
+
+        function walkAndConvert(root) {
+            if (!zhConv) return;
+            if (isConverting) return;
+            isConverting = true;
+            try {
+                var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+                var nodes = [];
+                var n;
+                while ((n = walker.nextNode())) nodes.push(n);
+                for (var i = 0; i < nodes.length; i++) {
+                    var node = nodes[i];
+                    if (!node.nodeValue || !/[\u4e00-\u9fff]/.test(node.nodeValue)) continue;
+                    if (shouldSkip(node)) continue;
+                    var conv = convertText(node.nodeValue);
+                    if (conv !== node.nodeValue) node.nodeValue = conv;
+                }
+            } finally {
+                isConverting = false;
+            }
+        }
+
+        function startObserver() {
+            if (observer) return;
+            if (typeof MutationObserver === 'undefined') return;
+            observer = new MutationObserver(function(mutations) {
+                if (getScriptLang() !== 'zh-Hans') return;
+                if (isConverting) return;
+                isConverting = true;
+                try {
+                    for (var i = 0; i < mutations.length; i++) {
+                        var m = mutations[i];
+                        if (m.type === 'characterData') {
+                            var t = m.target;
+                            if (!t || !t.nodeValue || !/[\u4e00-\u9fff]/.test(t.nodeValue)) continue;
+                            if (shouldSkip(t)) continue;
+                            var c = convertText(t.nodeValue);
+                            if (c !== t.nodeValue) t.nodeValue = c;
+                        } else if (m.addedNodes && m.addedNodes.length) {
+                            for (var j = 0; j < m.addedNodes.length; j++) {
+                                var added = m.addedNodes[j];
+                                if (added.nodeType === 3) {
+                                    if (added.nodeValue && /[\u4e00-\u9fff]/.test(added.nodeValue) && !shouldSkip(added)) {
+                                        var cc = convertText(added.nodeValue);
+                                        if (cc !== added.nodeValue) added.nodeValue = cc;
+                                    }
+                                } else if (added.nodeType === 1) {
+                                    walkAndConvert(added);
+                                }
+                            }
+                        }
+                    }
+                } finally {
+                    isConverting = false;
+                }
+            });
+            observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+
+        function applyScriptLangToUI(lang) {
+            document.documentElement.setAttribute('data-script', lang);
+            document.documentElement.setAttribute('lang', lang === 'zh-Hans' ? 'zh-CN' : 'zh-Hant');
+            var btns = document.querySelectorAll('#scriptToggle .lang-opt');
+            for (var i = 0; i < btns.length; i++) {
+                var b = btns[i];
+                var active = b.getAttribute('data-script') === lang;
+                b.classList.toggle('border-amber-400', active);
+                b.classList.toggle('border-transparent', !active);
+                b.classList.toggle('text-amber-700', active);
+                b.classList.toggle('dark:text-amber-300', active);
+                b.classList.toggle('bg-amber-50', active);
+                b.classList.toggle('dark:bg-amber-900/30', active);
+                b.classList.toggle('text-slate-400', !active);
+                b.classList.toggle('dark:text-slate-500', !active);
+            }
+        }
+
+        window.setScriptLang = function(lang) {
+            if (lang !== 'zh-Hans' && lang !== 'zh-Hant') lang = 'zh-Hant';
+            try { localStorage.setItem(SCRIPT_LANG_KEY, lang); } catch (e) {}
+            applyScriptLangToUI(lang);
+            if (lang === 'zh-Hans') {
+                walkAndConvert(document.body);
+                startObserver();
+            } else {
+                // 切回繁體：重載頁面，讓所有文字回到繁體源文
+                location.reload();
+            }
+        };
+
+        window.getScriptLang = getScriptLang;
+        // 供其他函式在產生動態字串前查詢
+        window.zhConv = convertText;
+
+        // 報告操作列上的「繁體 / 简体」按鈕：與介面語言同步；切換後若已有報告則重跑該次推演
+        window.setReportScript = function(lang) {
+            if (lang !== 'zh-Hans' && lang !== 'zh-Hant') lang = 'zh-Hant';
+            var cur = getScriptLang();
+            if (cur === lang) return;
+            // 1) 切換介面語言（簡體會即時轉換整頁）
+            window.setScriptLang(lang);
+            // 2) 若使用者正在看一份報告、且有可重跑的請求，就重新生成該報告
+            var lastReq = (typeof lastInterpretationReq !== 'undefined') ? lastInterpretationReq : null;
+            if (typeof executeInterpretation === 'function' && lastReq && lastReq.token) {
+                setTimeout(function() { executeInterpretation(lastReq); }, 150);
+            }
+        };
+        window.syncReportScriptUI = function(lang) {
+            var l = lang || getScriptLang();
+            var a = document.getElementById('reportScriptHant');
+            var b = document.getElementById('reportScriptHans');
+            if (!a || !b) return;
+            var setState = function(el, active) {
+                el.style.fontWeight = active ? '900' : '400';
+                el.style.opacity = active ? '1' : '0.55';
+                el.style.background = active ? 'rgba(201,162,39,0.22)' : 'transparent';
+            };
+            setState(a, l !== 'zh-Hans');
+            setState(b, l === 'zh-Hans');
+        };
+
+        // 給頁面已載入或動態文字使用：統一取得目前語言
+        document.documentElement.setAttribute('data-script', getScriptLang());
+        document.documentElement.setAttribute('lang', getScriptLang() === 'zh-Hans' ? 'zh-CN' : 'zh-Hant');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            applyScriptLangToUI(getScriptLang());
+            window.syncReportScriptUI(getScriptLang());
+            if (getScriptLang() === 'zh-Hans') {
+                setTimeout(function() { walkAndConvert(document.body); startObserver(); }, 50);
+            }
+        });
+    })();
     </script>
 </body>
 </html>
