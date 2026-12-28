@@ -63,6 +63,47 @@ def is_rate_limited(user_id: int, limit: int = 5, window_minutes: int = 1) -> bo
     return False # 放行
 
 
+def _is_supabase_configured() -> bool:
+    return bool(config.SUPABASE_URL and config.SUPABASE_SERVICE_ROLE_KEY)
+
+
+def _apply_supabase_patch(user_id, update_payload):
+    """Best-effort mirror to Supabase (same behaviour as routers.payment)."""
+    if not _is_supabase_configured():
+        return
+    try:
+        from supabase import create_client
+        client = create_client(config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY)
+        client.from_("users").update(update_payload).eq("id", user_id).execute()
+    except Exception as exc:  # pragma: no cover - best effort
+        logger.error("Supabase patch failed for %s: %s", user_id, exc)
+
+
+def _week_start(now: datetime) -> datetime:
+    """Start of the current calendar week (Monday 00:00)."""
+    return (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def _weekly_shipan_free_available(user, now: datetime) -> bool:
+    """每週 1 次事盤免費：固定日曆週（週一 00:00 重置）。
+
+    只要上次免費使用不在「本週」內，就還有本週的免費額度。
+    """
+    last = getattr(user, "last_weekly_shipan_at", None)
+    if last is None:
+        return True
+    if isinstance(last, str):
+        try:
+            last = datetime.fromisoformat(last.replace(" ", "T"))
+        except Exception:
+            return True
+    if isinstance(last, datetime) and last.tzinfo is not None:
+        last = last.replace(tzinfo=None)
+    if not isinstance(last, datetime):
+        return True
+    return last < _week_start(now)
+
+
 def verify_and_deduct_credits(user, category: str, db):
     """
     🌟 奇門大師核心商業權限驗證閘門 (已修正時區相減衝突版)
@@ -137,24 +178,14 @@ def verify_and_deduct_credits(user, category: str, db):
 
     # -------------------------------------------------------------------------
     # 核心邏輯 B：事盤推演
+    # 月費 / 永久會員：固定日曆週（週一 00:00 重置）每週 1 次免費；其餘扣 1 點
     # -------------------------------------------------------------------------
     elif "事盤" in category:
-        if membership == "lifetime":
-            user_last_weekly = getattr(user, "last_weekly_shipan_at", None) if hasattr(user, "last_weekly_shipan_at") else get_user_field(user, "last_weekly_shipan_at")
-            if isinstance(user_last_weekly, str):
-                try:
-                    user_last_weekly = datetime.fromisoformat(user_last_weekly.replace(" ", "T"))
-                except Exception:
-                    pass
-            if isinstance(user_last_weekly, datetime) and user_last_weekly.tzinfo is not None:
-                user_last_weekly = user_last_weekly.replace(tzinfo=None)
-
-            is_free_weekly_available = (
-                user_last_weekly is None or 
-                (current_time - user_last_weekly) >= timedelta(days=7)
-            )
-            if is_free_weekly_available:
+        if is_vip:
+            if _weekly_shipan_free_available(user, current_time):
                 user.last_weekly_shipan_at = current_time
+                if _is_supabase_configured():
+                    _apply_supabase_patch(user.id, {"last_weekly_shipan_at": current_time.isoformat()})
                 db.commit()
                 return True
         

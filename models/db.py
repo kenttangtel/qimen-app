@@ -34,6 +34,24 @@ class User(Base):
     # 🌟 核心新增：加在 User 的最底部（原第 32 行下方）
     last_daily_fortune_at = Column(DateTime, nullable=True)  # 追蹤每日個人深度運程時間
     last_weekly_shipan_at = Column(DateTime, nullable=True)  # 追蹤每週免費事盤時間
+    referral_code = Column(String, nullable=True, index=True)  # 專屬推薦碼
+
+
+class Referral(Base):
+    """推薦獎勵記錄：一個新用戶只能被推薦一次。
+
+    inviter_id / invitee_id 的組合是唯一的，外加 invitee_id 唯一，
+    確保被推薦人只會入帳一次（冪等）。
+    """
+
+    __tablename__ = "referrals"
+
+    id = Column(String, primary_key=True, index=True)
+    inviter_id = Column(String, nullable=False, index=True)
+    invitee_id = Column(String, nullable=False, unique=True, index=True)
+    inviter_credits = Column(Integer, default=0)
+    invitee_credits = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class History(Base):
@@ -95,3 +113,21 @@ def init_db():
     if not DATABASE_URL:
         return
     Base.metadata.create_all(bind=engine)
+    _ensure_schema_columns()
+
+
+def _ensure_schema_columns():
+    """SQLite / 既有資料庫補欄位：create_all 不會為舊表加新欄位。"""
+    from sqlalchemy import text
+
+    statements = [
+        "ALTER TABLE users ADD COLUMN referral_code VARCHAR",
+    ]
+    if "sqlite" not in (DATABASE_URL or "").lower():
+        return
+    for stmt in statements:
+        try:
+            with engine.begin() as conn:
+                conn.execute(text(stmt))
+        except Exception:
+            pass  # 欄位已存在

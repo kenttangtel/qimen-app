@@ -26,6 +26,9 @@ logger = logging.getLogger(__name__)
 if not logger.handlers:
     logging.basicConfig(level=logging.INFO)
 
+# 永久會員贈送的推演能量點數（與前端文案一致）
+LIFETIME_BONUS_CREDITS = 30
+
 
 def get_supabase_admin():
     if not config.SUPABASE_URL or not config.SUPABASE_SERVICE_ROLE_KEY:
@@ -223,9 +226,9 @@ def process_checkout_session(session, db):
             update_payload["membership_type"] = membership_type
             update_payload["subscription_status"] = "lifetime" if membership_type == "lifetime" else membership_type
 
-            # 永久會員大禮包：自動加碼送 10 點
+            # 永久會員大禮包：自動加碼送 30 點
             if membership_type == "lifetime":
-                credits_to_add += 10
+                credits_to_add += LIFETIME_BONUS_CREDITS
 
         if plan.get("credits"):
             credits_to_add += plan["credits"]
@@ -496,10 +499,10 @@ async def revenuecat_webhook(request: Request, authorization: str = Header(None)
                     "subscription_status": "active" if membership == "monthly" else "lifetime",
                     "is_vip": True,
                 }
-                # 永久會員大禮包：首次購買自動加碼送 10 點
+                # 永久會員大禮包：首次購買自動加碼送 30 點
                 credits_to_add = 0
                 if membership == "lifetime" and event_type == "INITIAL_PURCHASE":
-                    credits_to_add = 10
+                    credits_to_add = LIFETIME_BONUS_CREDITS
                 _apply_supabase_patch(user.id, update_payload)
                 for field in ("subscription_status", "membership_type"):
                     if field in update_payload:

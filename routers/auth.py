@@ -14,14 +14,57 @@ import bcrypt
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
-from models.db import get_db, User
-from models.schemas import AuthRequest, TokenResponse, UserResponse
+from models.db import get_db, User, Referral
+from models.schemas import AuthRequest, TokenResponse, UserResponse, ReferralInfoResponse
 import config
 
 router = APIRouter()
 security = HTTPBearer()
 
 ALGORITHM = config.JWT_ALGORITHM
+
+# 推薦獎勵設定
+REFERRAL_CREDITS = 3          # 每成功邀請 1 人，邀請人 +3 點
+REFERRAL_INVITEE_CREDITS = 0  # 被邀請人獎勵（目前 0：新戶固定送 5 點）
+REFERRAL_LIMIT = 10           # 每位邀請人最多 10 位
+REFERRAL_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_referral_code(length: int = 6) -> str:
+    """隨機產生推薦碼（排除易混淆的 0/O/1/I）。"""
+    for _ in range(20):
+        code = "".join(secrets.choice(REFERRAL_CODE_ALPHABET) for _ in range(length))
+        if not _referral_code_in_use(code):
+            return code
+    # fallback：加長一點降低碰撞
+    return secrets.token_hex(4).upper()
+
+
+def _referral_code_in_use(code: str) -> bool:
+    from models.db import SessionLocal
+    db2 = SessionLocal()
+    try:
+        return db2.query(User).filter(User.referral_code == code).first() is not None
+    finally:
+        db2.close()
+
+
+def ensure_referral_code(user: User, db) -> str:
+    """取得（或惰性補發）用戶的推薦碼。"""
+    code = getattr(user, "referral_code", None)
+    if code:
+        return code
+    code = generate_referral_code()
+    user.referral_code = code
+    return code
+
+
+def count_referrals(inviter_id: str, db) -> int:
+    return db.query(Referral).filter(Referral.inviter_id == inviter_id).count()
+
+
+def _normalize_ref(ref: str | None) -> str:
+    return (ref or "").strip().upper()
 
 
 # 🌟 全域記憶體金鑰保險箱！
@@ -108,15 +151,33 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
 @router.post("/api/v1/auth/register", response_model=TokenResponse)
 async def register(request: AuthRequest, db=Depends(get_db)):
     try:
+        ref_code = _normalize_ref(request.ref)
+        inviter = None
+        if ref_code:
+            inviter = db.query(User).filter(User.referral_code == ref_code).first()
+
         user = User(
             id=secrets.token_hex(8),
             username=request.username,
             password_hash=hash_password(request.password),
             email=request.email,
-            credits=5,             
-            membership_type="free" 
+            credits=5 + (REFERRAL_INVITEE_CREDITS if inviter else 0),
+            membership_type="free",
+            referral_code=generate_referral_code(),
         )
         db.add(user)
+        db.flush()  # 先拿到 user.id，才能寫推薦記錄
+
+        if inviter and inviter.id != user.id and count_referrals(inviter.id, db) < REFERRAL_LIMIT:
+            db.add(Referral(
+                id=secrets.token_hex(8),
+                inviter_id=inviter.id,
+                invitee_id=user.id,
+                inviter_credits=REFERRAL_CREDITS,
+                invitee_credits=REFERRAL_INVITEE_CREDITS,
+            ))
+            inviter.credits = (inviter.credits or 0) + REFERRAL_CREDITS
+
         db.commit()
         token = create_access_token({"sub": user.id})
         return TokenResponse(access_token=token)
@@ -156,6 +217,10 @@ def read_current_user(user: User = Depends(get_current_user)):
     
     display_name = MEMBERSHIP_DISPLAY_MAP.get(user.membership_type, "緣起會員")
 
+    referral_code = getattr(user, "referral_code", None)
+    if not referral_code:
+        referral_code = generate_referral_code()
+
     return UserResponse(
         id=user.id,
         username=user.username,
@@ -168,7 +233,42 @@ def read_current_user(user: User = Depends(get_current_user)):
         bazi_birth_time=user.bazi_birth_time,
         is_vip=user.membership_type in {"monthly", "lifetime"},
         last_daily_fortune_at=user.last_daily_fortune_at.isoformat() if user.last_daily_fortune_at else None,
-        last_weekly_shipan_at=user.last_weekly_shipan_at.isoformat() if user.last_weekly_shipan_at else None
+        last_weekly_shipan_at=user.last_weekly_shipan_at.isoformat() if user.last_weekly_shipan_at else None,
+        referral_code=referral_code,
+        referral_count=0,
+        referral_limit=REFERRAL_LIMIT,
+    )
+
+
+@router.get("/api/v1/auth/referral", response_model=ReferralInfoResponse)
+def read_referral_info(user: User = Depends(get_current_user), db=Depends(get_db)):
+    """取得目前使用者的推薦碼、已邀請人數、名額上限與記錄。"""
+    code = getattr(user, "referral_code", None)
+    if not code:
+        code = generate_referral_code()
+        user.referral_code = code
+        db.commit()
+
+    rows = (
+        db.query(Referral)
+        .filter(Referral.inviter_id == user.id)
+        .order_by(Referral.created_at.desc())
+        .all()
+    )
+    return ReferralInfoResponse(
+        referral_code=code,
+        referral_count=len(rows),
+        referral_limit=REFERRAL_LIMIT,
+        referral_credits_per_invite=REFERRAL_CREDITS,
+        referrals=[
+            {
+                "id": r.id,
+                "invitee_id": r.invitee_id,
+                "credits": r.inviter_credits,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ],
     )
 
 

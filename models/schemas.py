@@ -69,6 +69,7 @@ class AuthRequest(BaseModel):
     username: str
     password: str
     email: Optional[str] = None
+    ref: Optional[str] = None  # 推薦碼（邀請人 code），選填
 
 
 class TokenResponse(BaseModel):
@@ -90,6 +91,18 @@ class UserResponse(BaseModel):
     # 🌟 新增：將時間戳欄位暴露給前端，方便網頁做冷卻時間或額度顯示
     last_daily_fortune_at: Optional[str] = None
     last_weekly_shipan_at: Optional[str] = None
+    # 🌟 推薦碼：邀請人的專屬碼、已成功邀請人數、上限
+    referral_code: Optional[str] = None
+    referral_count: int = 0
+    referral_limit: int = 10
+
+
+class ReferralInfoResponse(BaseModel):
+    referral_code: str
+    referral_count: int = 0
+    referral_limit: int = 10
+    referral_credits_per_invite: int = 3
+    referrals: List[dict] = []
 
 
 class HistoryCreate(BaseModel):
