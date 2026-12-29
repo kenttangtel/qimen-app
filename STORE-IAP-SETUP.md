@@ -147,6 +147,7 @@ Support: qimenmaster2026@gmail.com
 ### Step 6｜填入 iOS Public SDK Key 並重新打包
 
 1. RevenueCat → **iOS App → API Keys → Public SDK key**（`appl_...`）。
+   > 若 API keys 頁只看得到 `test_...`（Test Store）或 `goog_...`（Play Store），代表 **尚未建立 iOS App**；請先回到 Step 1 建立 iOS App，系統才會自動產生 `appl_...` 的 Public SDK key（key 無法手動新增或改名）。
 2. 解碼 `www/index.html` 的 base64 內頁，把 `initNativeIAP()` 中
    `await Purchases.configure({ apiKey: "appl_YOUR_APPLE_KEY_HERE" });`
    換成真實 key，再重新 base64 寫回外殼。
