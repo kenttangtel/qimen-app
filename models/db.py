@@ -117,17 +117,19 @@ def init_db():
 
 
 def _ensure_schema_columns():
-    """SQLite / 既有資料庫補欄位：create_all 不會為舊表加新欄位。"""
-    from sqlalchemy import text
+    """既有資料庫補欄位：create_all 不會為已存在的 users 表加新欄位。
 
-    statements = [
-        "ALTER TABLE users ADD COLUMN referral_code VARCHAR",
-    ]
-    if "sqlite" not in (DATABASE_URL or "").lower():
-        return
-    for stmt in statements:
-        try:
-            with engine.begin() as conn:
-                conn.execute(text(stmt))
-        except Exception:
-            pass  # 欄位已存在
+    同時支援 SQLite（本機／測試）與 PostgreSQL（Render 正式環境）。
+    """
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    existing_cols = {col["name"] for col in insp.get_columns("users")}
+    if "referral_code" not in existing_cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE users ADD COLUMN referral_code VARCHAR"))
+
+    existing_indexes = {idx["name"] for idx in insp.get_indexes("users")}
+    if "ix_users_referral_code" not in existing_indexes:
+        with engine.begin() as conn:
+            conn.execute(text("CREATE INDEX ix_users_referral_code ON users (referral_code)"))
