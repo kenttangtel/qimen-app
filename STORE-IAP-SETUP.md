@@ -13,12 +13,25 @@
 | App 原生付款分流 | ✅ 已就緒 | `www/index.html` 解碼內頁 `buyProduct()`：`window.Capacitor.isNativePlatform()` 時走 `Purchases.purchasePackage()` 並直接 `return`，不跳 Stripe |
 | RevenueCat 後端 Webhook | ✅ 已就緒 | `routers/payment.py` `POST /api/v1/payment/webhook/revenuecat`（Bearer token 驗證、event id 冪等、永久會員送 30 點） |
 | Android Public SDK Key | ✅ 已填入 | `goog_xMCMnTlaKLMhNdoYDNsMTZzsQvp`（解碼內頁 `initNativeIAP()`） |
-| iOS Public SDK Key | ❌ 仍是佔位符 | `appl_YOUR_APPLE_KEY_HERE`（解碼內頁 `initNativeIAP()`），需換成真實 key 並重新打包 |
+| iOS Public SDK Key | ⏸ 暫緩 | `appl_YOUR_APPLE_KEY_HERE`（解碼內頁 `initNativeIAP()`）；Apple 開發者帳號開通後再補，不影響 Android |
+| RevenueCat Android 插件 | ✅ 已安裝 | `@revenuecat/purchases-capacitor ^13.5.1`，已註冊於 `android/app/src/main/assets/capacitor.plugins.json` |
+| Android 包名 | ✅ 已對齊 | `capacitor.config.json` 與 `android/app/build.gradle` 皆為 `com.qimen.master` |
 | 恢復購買 | ✅ 已接 | `initNativeIAP()` 呼叫 `Purchases.syncPurchases()` |
 | 訂閱取消時權益保留至期末 | ✅ 已修正 | `CANCELLATION` 不再立即降級，改由 `EXPIRATION` 降級 |
-| 購買頁「自動續訂」提示 | ⚠️ 待補 | 目前內頁無「自動續訂」字樣，建議在 `topupModal` 補一行（見第三節 A） |
+| 購買頁「自動續訂」提示 | ✅ 已補 | `topupModal` 四個按鈕下方，可用 `python tools/update_www_bundle.py` 維護 |
 
 > ⚠️ `www/index.html` 是 **純 ASCII 外殼 + base64 內嵌頁面**，修改內頁後必須重新 base64 編碼寫回，不能只改純文字。
+
+---
+
+## 0.5 目前執行路線：先打通 Android（iOS 暫緩）
+
+程式端已全部就緒，剩餘工作只在 **Google Play Console** 與 **RevenueCat 後台**，照這個順序做：
+
+1. **Google Play Console**：建 4 個商品（第 1 節），點數設消耗型、月費 Base plan 用 `monthly`。
+2. **RevenueCat**：目前已有 Android App（`Qimen App (Play Store)`，`goog_...`），只需補 Products、Offering、Entitlement `vip` 與 Webhook（第 3 節 Step 2–5，Webhook 選 **v1**）。
+3. **沙盒驗證**：Play 封測人員加入自己的 Gmail → 裝測試版下單 → 到 Render Logs 確認 `收到 App 金流事件` 與點數／會員更新（第 3 節 Step 7）。
+4. 日後開通 Apple 開發者帳號後，再回來做第 3 節 Step 1 / Step 6 的 iOS 部分。
 
 ---
 
@@ -181,17 +194,25 @@ Support: qimenmaster2026@gmail.com
 
 ## 4. 上架前檢查清單
 
+### Android（現在進行）
+
+- [x] `topupModal` 補上自動續訂提示（見第二節 A）
+- [x] Android Package ID、RevenueCat 插件與 Public SDK key 皆已就緒
 - [ ] Google Play Console 建立 4 個商品（ID 完全一致、點數設 Consumable、月費 Base plan `monthly`）
-- [ ] App Store Connect 建立 4 個商品（永久會員選 Non-Consumable，不用 Lifetime 訂閱）
-- [ ] 兩店填好售價 HK$48 / HK$298 / HK$50 / HK$118，並貼上第二節條款文案
-- [ ] 兩店填好隱私權政策網址 `https://qimen-app-xwie.onrender.com/privacy.html` 與客服信箱 `qimenmaster2026@gmail.com`
-- [ ] RevenueCat 建好 App（Android + iOS）、Entitlement、4 個 Product、4 個 Package
+- [ ] 填好售價 HK$48 / HK$298 / HK$50 / HK$118，並貼上第二節條款文案
+- [ ] 填好隱私權政策網址 `https://qimen-app-xwie.onrender.com/privacy.html` 與客服信箱 `qimenmaster2026@gmail.com`
+- [ ] RevenueCat 建好 Entitlement `vip`、4 個 Product、4 個 Package
 - [ ] RevenueCat Webhook 設為 **v1**、URL 與 Bearer token 正確、測試事件回 200
-- [ ] `www/index.html` 換上真實 iOS key、重新 base64 編碼、`npx cap copy android` + `npx cap sync ios`
-- [ ] `topupModal` 補上自動續訂提示（見第二節 A）
-- [ ] 兩店 Sandbox / 封測完整跑過第 7 節 7 項測試
-- [ ] Google Play 封閉測試（個人帳號需 12 人 × 14 天）
-- [ ] App Store 送審前確認「訂閱條款、自動續訂、取消方式」皆已揭露
+- [ ] 封測完整跑過第 3 節 Step 7 的 7 項測試
+- [ ] 完成封閉測試（個人帳號需 12 人 × 14 天）
+- [ ] 上傳 AAB 並提交審核
+
+### iOS（開通 Apple 開發者帳號後再做）
+
+- [ ] App Store Connect 建立 4 個商品（永久會員選 Non-Consumable，不用 Lifetime 訂閱）
+- [ ] RevenueCat 建立 iOS App 並取得 `appl_...` Public SDK key
+- [ ] `www/index.html` 換上真實 iOS key、重新 base64 編碼、`npx cap sync ios`
+- [ ] 跑過 Sandbox 測試並確認訂閱條款、自動續訂、取消方式皆已揭露
 
 ---
 
