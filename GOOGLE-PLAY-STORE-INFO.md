@@ -57,9 +57,10 @@
 一鍵複製測文或產生分享圖片，與朋友討論。
 
 推演能量與會員方案：
-新用戶註冊即贈送免費點數，可用於排盤解讀。
-如需更多點數，可在 App 內購買；亦提供月費與永久會員方案，
-解鎖每日個人專屬運情與本命人設定。
+新用戶註冊即贈送 5 點免費能量，可用於排盤解讀。
+如需更多點數，可在 App 內購買；亦提供月費會員（HK$48／月，自動續訂）
+與永久會員（HK$298 一次性買斷，贈送 30 點），
+解鎖每日個人專屬運程、每週 1 次事盤免費與本命人設定。
 
 免責聲明：
 本 App 提供之內容僅供參考與娛樂，不構成任何投資、醫療、
@@ -104,15 +105,25 @@
 
 需在 Play Console 建立，並與 RevenueCat / 程式碼一致：
 
-| Product ID | 類型 | 說明 |
-|---|---|---|
-| `topup_5` | 一次性 | 補充 5 點推演能量 |
-| `topup_15` | 一次性 | 補充 15 點推演能量 |
-| `vip_monthly` | 訂閱 | 月費會員 |
-| `vip_lifetime` | 一次性 | 永久會員 |
+| Product ID | 類型 | 售價（HK） | 說明 |
+|---|---|---|---|
+| `topup_5` | 一次性（**消耗型 Consumable**） | HK$ 50 | 補充 5 點推演能量，可重複購買 |
+| `topup_15` | 一次性（**消耗型 Consumable**） | HK$ 118 | 補充 15 點推演能量，可重複購買 |
+| `vip_monthly` | 訂閱（Base plan ID 建議 `monthly`） | HK$ 48／月 | 每月自動續訂；每日 1 次專屬運程、每週 1 次事盤免費、本命人、命盤每月 1 次 |
+| `vip_lifetime` | 一次性（**不可消耗**） | HK$ 298 | 永久會員，首次購買贈送 30 點，非訂閱 |
 
-> ⚠️ 請先到 RevenueCat 後台確認實際 Product ID 與上表是否一致，
-> 以 RevenueCat 後台設定為準。程式碼中的 Placeholder key 仍待填入。
+> ⚠️ 點數商品必須設為消耗型，否則用戶買過一次就無法再買。
+> 兩商店（Google Play / App Store）與 RevenueCat 的商品 ID 必須完全一致。
+> 完整商品清單、訂閱條款文案與 RevenueCat 設定步驟見 **`STORE-IAP-SETUP.md`**。
+
+### 訂閱條款（Google Play 自動續訂揭露欄位）
+
+```
+訂閱會自動續訂，除非在下次扣款日前至少 24 小時取消。
+用戶可隨時在 Google Play 商店 → 付款與訂閱 → 訂閱 中取消或管理。
+取消後可繼續使用至當期訂閱結束，不退款當期已扣款項。
+條款：https://qimen-app-xwie.onrender.com/privacy.html
+```
 
 ---
 
@@ -130,13 +141,14 @@
 ## 上架前仍需 Kent 親自完成
 
 - [ ] 在 Google Play Console 建立 App（套件名稱 `com.qimen.master`）
-- [ ] 填寫 RevenueCat Google Public SDK key（`goog_...`）到 `www/index.html` 第 641 行
-- [ ] 在 RevenueCat 後台建立 Products 與 Offering
-- [ ] 在 Play Console 建立對應的 App 內購買商品
-- [ ] 設定 RevenueCat Webhook：`https://qimen-app-xwie.onrender.com/api/v1/payment/webhook/revenuecat`
+- [ ] 確認 RevenueCat Google Public SDK key（`goog_...`）已填於 `www/index.html` 解碼內頁的 `initNativeIAP()`（已填入，無需改）
+- [ ] 若同時上架 iOS：把 iOS Public SDK key（`appl_...`）填入同一函式取代 `appl_YOUR_APPLE_KEY_HERE`，並重新 base64 編碼
+- [ ] 在 RevenueCat 後台建立 Products 與 Offering（見 `STORE-IAP-SETUP.md` 第 3 節）
+- [ ] 在 Play Console 建立對應的 App 內購買商品（點數設為消耗型）
+- [ ] 設定 RevenueCat Webhook（**版本選 v1**）：`https://qimen-app-xwie.onrender.com/api/v1/payment/webhook/revenuecat`，Authorization 為 `Bearer <REVENUECAT_WEBHOOK_TOKEN>`
 - [ ] 上傳 AAB：`android/app/build/outputs/bundle/release/app-release.aab`
 - [ ] 上傳圖示（512×512 PNG）與截圖
-- [ ] 完成封閉測試（個人帳號必要）
+- [ ] 完成封閉測試（個人帳號必要：12 人 × 14 天）
 - [ ] 提交審核
 
 ---

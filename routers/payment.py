@@ -520,8 +520,10 @@ async def revenuecat_webhook(request: Request, authorization: str = Header(None)
                 user.credits = _add_credits_atomic(db, user.id, added_credits)
                 logger.info("App 儲值成功！已為用戶 %s 增加 %s 點", app_user_id, added_credits)
 
-        # ── 訂閱取消 / 失效 ─────────────────────────────────────
-        elif event_type in ("CANCELLATION", "EXPIRATION", "BILLING_ISSUE"):
+        # ── 訂閱失效 ─────────────────────────────────────────────
+        # CANCELLATION 只代表「不再續訂」，依兩間商店規則權益應保留至期末，
+        # 須等 EXPIRATION 才真正降級；BILLING_ISSUE 為扣款重試寬限期，暫留原權益。
+        elif event_type in ("EXPIRATION", "BILLING_ISSUE"):
             if user:
                 status = "past_due" if event_type == "BILLING_ISSUE" else "inactive"
                 membership_type = "monthly" if event_type == "BILLING_ISSUE" else "free"
@@ -532,7 +534,7 @@ async def revenuecat_webhook(request: Request, authorization: str = Header(None)
                     {
                         "subscription_status": status,
                         "membership_type": membership_type,
-                        "is_vip": status == "active",
+                        "is_vip": membership_type in {"monthly", "lifetime"},
                     },
                 )
                 logger.info("App 訂閱狀態變更：%s → %s (%s)", app_user_id, status, event_type)
